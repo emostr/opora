@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+/* Все шрифты хранятся локально — никаких внешних CDN. */
+
+/* Open Sans (OFL), вариативный 300–800 — основной шрифт интерфейса */
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("/open-sans-cyrillic.woff2") format("woff2-variations");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("/open-sans-latin.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tiny5 (OFL) — пиксельный шрифт с полноценной кириллицей. Только для игр. */
+@font-face {
+  font-family: "Tiny5";
+  font-display: swap;
+  size-adjust: 118%;
+  src: url("/tiny5-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Tiny5";
+  font-display: swap;
+  size-adjust: 118%;
+  src: url("/tiny5-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Нейтральная тема (весь сайт) ---------- */
+:root {
+  --paper: #f6f7f9;
+  --card: #ffffff;
+  --ink: #1d2433;
+  --muted: #5b6474;
+  --edge: #e1e4ea;
+  --edge-strong: #c9ced8;
+  --shade: rgb(16 24 40 / 0.06);
+  --primary: #2a6f97;
+  --primary-hover: #235d7f;
+  --primary-soft: #e8f1f7;
+  --on-primary: #ffffff;
+  --lamp: #b7791f;
+  --lamp-soft: #fdf4e3;
+  --sage: #2f855a;
+  --sage-soft: #e8f5ee;
+  --dusk: #5a5fc4;
+  --dusk-soft: #eeeffb;
+  --alert: #d03b3b;
+  --alert-soft: #fdeded;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12161d;
+    --card: #1a1f28;
+    --ink: #e7eaf0;
+    --muted: #9aa3b2;
+    --edge: #2a313d;
+    --edge-strong: #3a4352;
+    --shade: rgb(0 0 0 / 0.3);
+    --primary: #6fb3da;
+    --primary-hover: #8cc4e4;
+    --primary-soft: #1b2a36;
+    --on-primary: #0d1620;
+    --lamp: #e3a948;
+    --lamp-soft: #2e2516;
+    --sage: #6cc596;
+    --sage-soft: #18291f;
+    --dusk: #a3a7f0;
+    --dusk-soft: #23243d;
+    --alert: #f27272;
+    --alert-soft: #361b1d;
+    --on-accent: #12161d;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #12161d;
+  --card: #1a1f28;
+  --ink: #e7eaf0;
+  --muted: #9aa3b2;
+  --edge: #2a313d;
+  --edge-strong: #3a4352;
+  --shade: rgb(0 0 0 / 0.3);
+  --primary: #6fb3da;
+  --primary-hover: #8cc4e4;
+  --primary-soft: #1b2a36;
+  --on-primary: #0d1620;
+  --lamp: #e3a948;
+  --lamp-soft: #2e2516;
+  --sage: #6cc596;
+  --sage-soft: #18291f;
+  --dusk: #a3a7f0;
+  --dusk-soft: #23243d;
+  --alert: #f27272;
+  --alert-soft: #361b1d;
+  --on-accent: #12161d;
+  color-scheme: dark;
+}
+
+/* ---------- Пиксельная тема (только игры): тёплая «бумага» и «ночник» ---------- */
+.pixel-theme {
+  --paper: #fbf3e4;
+  --card: #fffaf0;
+  --ink: #2b2340;
+  --muted: #6b6280;
+  --edge: #2b2340;
+  --edge-strong: #2b2340;
+  --shade: #2b2340;
+  --primary: #f2a541;
+  --primary-hover: #f5b866;
+  --primary-soft: #fde6bd;
+  --on-primary: #2b2340;
+  --lamp: #f2a541;
+  --lamp-soft: #fde6bd;
+  --sage: #4f9160;
+  --sage-soft: #d9ecd5;
+  --dusk: #5b4b8a;
+  --dusk-soft: #e6e0f5;
+  --alert: #d64933;
+  --alert-soft: #f9dcd5;
+  --on-accent: #2b2340;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pixel-theme {
+    --paper: #1b1828; --card: #252036; --ink: #f3ead8; --muted: #aea5c2; --edge: #6a5d8f; --edge-strong: #6a5d8f;
+    --shade: #0b0a12; --primary: #f6c56b; --primary-hover: #f8d48d; --primary-soft: #4a3a22; --on-primary: #1b1828;
+    --lamp: #f6c56b; --lamp-soft: #4a3a22; --sage: #8cc79a; --sage-soft: #23392b; --dusk: #b4a3e6; --dusk-soft: #322a4d;
+    --alert: #ff7a63; --alert-soft: #4a2420; --on-accent: #1b1828;
+  }
+}
+:root[data-theme="dark"] .pixel-theme {
+  --paper: #1b1828; --card: #252036; --ink: #f3ead8; --muted: #aea5c2; --edge: #6a5d8f; --edge-strong: #6a5d8f;
+  --shade: #0b0a12; --primary: #f6c56b; --primary-hover: #f8d48d; --primary-soft: #4a3a22; --on-primary: #1b1828;
+  --lamp: #f6c56b; --lamp-soft: #4a3a22; --sage: #8cc79a; --sage-soft: #23392b; --dusk: #b4a3e6; --dusk-soft: #322a4d;
+  --alert: #ff7a63; --alert-soft: #4a2420; --on-accent: #1b1828;
+}
+
+/* inline: утилиты ссылаются на var(--paper) напрямую, поэтому .pixel-theme может переопределять цвета в своём поддереве */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-edge: var(--edge);
+  --color-edge-strong: var(--edge-strong);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-lamp: var(--lamp);
+  --color-lamp-soft: var(--lamp-soft);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-dusk: var(--dusk);
+  --color-dusk-soft: var(--dusk-soft);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+  --color-on-accent: var(--on-accent);
+}
+
+@theme {
+  --font-sans: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+
+  --animate-card-in: card-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-up: fade-up 0.4s ease-out both;
+  --animate-sos-pulse: sos-pulse 2.6s ease-out infinite;
+  --animate-shake: shake 0.35s ease-in-out;
+  --animate-float-up: float-up 1.6s ease-out both;
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sos-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--alert) 45%, transparent); }
+    70% { box-shadow: 0 0 0 9px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  @keyframes float-up {
+    0% { opacity: 0; transform: translateY(4px); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-14px); }
+  }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
+  a { text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 60%, transparent); outline-offset: 2px; }
+  ::selection { background: var(--primary-soft); }
+  .pixelated, .pixelated img, .pixelated svg { image-rendering: pixelated; }
+}
+
+@layer components {
+  /* ---------- Нейтральные компоненты ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px var(--shade), 0 2px 8px var(--shade);
+  }
+  .panel {
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    padding: 0.7rem 1.15rem;
+    min-height: 44px;
+    border: 1px solid var(--edge-strong);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    transition: background-color 0.15s, border-color 0.15s, transform 0.08s;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+  }
+  .btn:hover { background: var(--paper); }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; opacity: 0.55; transform: none; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-sage { background: var(--sage); border-color: var(--sage); color: var(--on-accent); }
+  .btn-sage:hover { background: color-mix(in srgb, var(--sage) 88%, black); }
+  .btn-alert { background: var(--alert); border-color: var(--alert); color: var(--on-accent); }
+  .btn-alert:hover { background: color-mix(in srgb, var(--alert) 88%, black); }
+  .btn-sm { padding: 0.45rem 0.8rem; min-height: 38px; font-size: 0.875rem; border-radius: 9px; }
+
+  .sos-button { animation: var(--animate-sos-pulse); }
+  @media (prefers-reduced-motion: reduce) { .sos-button { animation: none; } }
+
+  .option-button {
+    display: flex;
+    width: 100%;
+    gap: 0.75rem;
+    align-items: center;
+    text-align: left;
+    padding: 0.85rem 1rem;
+    min-height: 54px;
+    border: 1px solid var(--edge-strong);
+    border-radius: 12px;
+    background: var(--card);
+    transition: background-color 0.15s, border-color 0.15s, transform 0.08s;
+    cursor: pointer;
+  }
+  .option-button:hover { background: var(--primary-soft); border-color: var(--primary); }
+  .option-button:active { transform: scale(0.99); }
+  .option-button[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+  .option-key {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    font-weight: 700;
+    font-size: 0.8rem;
+    border: 1px solid var(--edge-strong);
+    border-radius: 8px;
+    color: var(--muted);
+    background: var(--paper);
+  }
+
+  .field {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--edge-strong);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 1rem;
+  }
+  .field:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
+  .label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.75rem; font-weight: 600; line-height: 1;
+    padding: 0.35rem 0.65rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--paper);
+  }
+
+  /* Плавная полоса прогресса */
+  .progress { height: 10px; border-radius: 999px; background: var(--edge); overflow: hidden; }
+  .progress > span { display: block; height: 100%; border-radius: inherit; background: currentColor; transition: width 0.3s ease; }
+
+  /* Сегментированная «пиксельная» полоска — для шкал в играх */
+  .pixel-bar {
+    display: grid; gap: 2px; height: 14px; padding: 2px;
+    border: 2px solid var(--edge); border-radius: 3px; background: var(--paper);
+  }
+  .pixel-bar > span { background: transparent; border-radius: 1px; }
+  .pixel-bar > span[data-on] { background: currentColor; }
+
+  .tone-calm { color: var(--sage); }
+  .tone-mild { color: var(--lamp); }
+  .tone-moderate { color: var(--lamp); }
+  .tone-high { color: var(--alert); }
+  .tone-severe { color: var(--alert); }
+  .tone-lamp { color: var(--lamp); }
+  .tone-sage { color: var(--sage); }
+  .tone-dusk { color: var(--dusk); }
+  .tone-alert { color: var(--alert); }
+  .tone-primary { color: var(--primary); }
+
+  .prose-cozy p { margin: 0 0 0.9em; line-height: 1.65; }
+  .prose-cozy p:last-child { margin-bottom: 0; }
+
+  .reveal > * { animation: var(--animate-fade-up); }
+  .reveal > *:nth-child(2) { animation-delay: 0.12s; }
+  .reveal > *:nth-child(3) { animation-delay: 0.24s; }
+  .reveal > *:nth-child(4) { animation-delay: 0.36s; }
+  .reveal > *:nth-child(5) { animation-delay: 0.48s; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal > *, .animate-card-in, .animate-fade-up { animation: none !important; }
+  }
+
+  /* ---------- Пиксельные варианты компонентов (внутри .pixel-theme) ---------- */
+  .pixel-theme { background: var(--paper); color: var(--ink); }
+  .pixel-theme h1, .pixel-theme h2, .pixel-theme h3, .pixel-theme .font-pixel {
+    font-family: "Tiny5", ui-monospace, monospace;
+    font-weight: 400 !important;
+    font-synthesis: none;
+    letter-spacing: 0.02em;
+  }
+  .pixel-theme .card { border: 2px solid var(--edge); border-radius: 4px; box-shadow: 4px 4px 0 var(--shade); }
+  .pixel-theme .panel { border: 2px solid var(--edge); border-radius: 4px; }
+  .pixel-theme .btn {
+    font-family: "Tiny5", ui-monospace, monospace; font-weight: 400; font-size: 1rem; font-synthesis: none;
+    border: 2px solid var(--edge); border-radius: 4px; box-shadow: 3px 3px 0 var(--shade);
+    transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s;
+  }
+  .pixel-theme .btn:hover { background: var(--lamp-soft); }
+  .pixel-theme .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shade); }
+  .pixel-theme .btn-primary { background: var(--lamp); color: var(--on-primary); }
+  .pixel-theme .btn-primary:hover { background: color-mix(in srgb, var(--lamp) 85%, white); }
+  .pixel-theme .option-button {
+    align-items: flex-start; border: 2px solid var(--edge); border-radius: 4px; box-shadow: 3px 3px 0 var(--shade);
+    transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s;
+  }
+  .pixel-theme .option-button:hover { background: var(--lamp-soft); border-color: var(--edge); }
+  .pixel-theme .option-button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shade); }
+  .pixel-theme .option-key {
+    font-family: "Tiny5", ui-monospace, monospace; font-weight: 400; color: var(--ink);
+    border: 2px solid var(--edge); border-radius: 3px;
+  }
+  .pixel-theme .chip {
+    font-family: "Tiny5", ui-monospace, monospace; font-weight: 400; font-size: 0.8rem;
+    border: 2px solid var(--edge); border-radius: 3px;
+  }
+}

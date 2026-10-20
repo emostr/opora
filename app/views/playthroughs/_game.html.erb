@@ -1,0 +1,84 @@
+<%# Экран игры. После каждого выбора заменяется целиком через Turbo Stream. %>
+<% story = playthrough.story %>
+<% node = playthrough.current_node %>
+<% deltas = last_choice ? playthrough.last_deltas : {} %>
+<section id="game" class="space-y-4 scroll-mt-20" data-controller="game" data-action="turbo:submit-start->game#lock" data-game-scroll-value="<%= last_choice.present? %>">
+  <div class="card overflow-hidden">
+    <div class="relative border-b-2 border-edge bg-[#1d1b33]">
+      <%= scene_image node.scene_image, alt: "" %>
+      <% if node.ending? %>
+        <span class="absolute top-3 left-3 chip <%= { "bright" => "bg-sage-soft", "neutral" => "bg-lamp-soft", "hard" => "bg-alert-soft" }[node.ending_kind] %>">
+          Концовка: <%= node.ending_title %>
+        </span>
+      <% end %>
+    </div>
+
+    <div class="grid gap-3 p-4 <%= story.stats.size >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2" %> border-b-2 border-edge bg-paper">
+      <% story.stats.each do |stat| %>
+        <% value = playthrough.stats[stat.key].to_i %>
+        <div>
+          <div class="flex items-center justify-between text-sm mb-1">
+            <span class="font-pixel"><%= stat.label %></span>
+            <span class="relative font-pixel tabular-nums">
+              <%= value %>/<%= stat.max_value %>
+              <% if (d = deltas[stat.key]) %>
+                <% good = stat.higher_is_worse? ? d.negative? : d.positive? %>
+                <span class="absolute -top-4 right-0 text-xs animate-float-up <%= good ? "tone-sage" : "tone-alert" %>"><%= format("%+d", d) %></span>
+              <% end %>
+            </span>
+          </div>
+          <%= pixel_bar(value - stat.min_value, stat.max_value - stat.min_value, tone: stat_tone(stat, value), segments: 10, label: stat.label) %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="p-5 sm:p-7 space-y-5">
+      <% if last_choice&.feedback.present? %>
+        <aside class="p-3 panel text-[15px] animate-fade-up <%= { "helpful" => "bg-sage-soft", "neutral" => "bg-lamp-soft", "harmful" => "bg-alert-soft" }[last_choice.quality] %>">
+          <p class="font-pixel font-semibold text-sm mb-1">
+            <%= { "helpful" => "Это помогает", "neutral" => "Взгляд психолога", "harmful" => "Это усиливает тревогу" }[last_choice.quality] %>
+          </p>
+          <%= last_choice.feedback %>
+        </aside>
+      <% end %>
+
+      <div class="reveal prose-cozy text-[17px]">
+        <% if node.speaker %>
+          <p class="font-pixel font-semibold text-dusk"><%= node.speaker %></p>
+        <% end %>
+        <% node.paragraphs.each do |paragraph| %>
+          <p><%= paragraph %></p>
+        <% end %>
+      </div>
+
+      <% if node.insight.present? %>
+        <aside class="p-4 panel bg-dusk-soft">
+          <p class="font-pixel font-semibold flex items-center gap-2"><%= pixel_icon :spark, class: "size-4 tone-dusk" %> Что здесь происходит</p>
+          <p class="mt-1 text-[15px] leading-relaxed"><%= node.insight %></p>
+        </aside>
+      <% end %>
+
+      <% if node.ending? %>
+        <%= render "playthroughs/recap", playthrough: playthrough %>
+      <% else %>
+        <div class="grid gap-3" role="group" aria-label="Что сделать?">
+          <% node.choices.each do |choice| %>
+            <% if choice.available_for?(playthrough.stats) %>
+              <%= button_to playthrough_choices_path(playthrough), params: { choice_id: choice.id }, class: "option-button" do %>
+                <span class="option-key">›</span><span class="pt-0.5 leading-snug"><%= choice.label %></span>
+              <% end %>
+            <% else %>
+              <div class="option-button !cursor-not-allowed opacity-60 !shadow-none" aria-disabled="true">
+                <span class="option-key"><%= pixel_icon :lock, class: "size-3" %></span>
+                <span class="pt-0.5 leading-snug">
+                  <span class="line-through decoration-2"><%= choice.label %></span>
+                  <span class="block text-sm text-muted no-underline mt-1">Сейчас недоступно: нужно <%= choice.requirement_hint(story.stats) %></span>
+                </span>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

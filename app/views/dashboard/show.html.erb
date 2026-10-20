@@ -1,0 +1,107 @@
+<% page_title "Личный кабинет" %>
+<div class="space-y-6">
+  <header class="flex items-end justify-between gap-4 flex-wrap">
+    <div>
+      <h1 class="text-3xl font-semibold">Привет, <%= current_user.greeting_name %></h1>
+      <p class="text-muted">Это ваше безопасное пространство. Записи дневника зашифрованы.</p>
+    </div>
+    <div class="flex gap-2">
+      <%= link_to edit_account_path, class: "btn btn-sm" do %>Настройки<% end %>
+      <%= button_to "Выйти", session_path, method: :delete, class: "btn btn-sm", form: { data: { controller: "forget-keys", action: "submit->forget-keys#forget" } } %>
+    </div>
+  </header>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <section class="card p-5">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-xl font-semibold">Настроение за 30 дней</h2>
+        <%= link_to new_journal_entry_path, class: "btn btn-sm btn-primary" do %><%= icon :plus, class: "size-3" %> Запись<% end %>
+      </div>
+      <% if @mood_points.size >= 2 %>
+        <div class="mt-3">
+          <%= line_chart(labels: @mood_points.keys.map { |d| l(d, format: "%d.%m") },
+                         series: [ { title: "Настроение", values: @mood_points.values.map { |v| v.to_f.round(1) }, tone: "sage" } ],
+                         min: 0, max: 10, aria_label: "График настроения за последние 30 дней") %>
+        </div>
+      <% else %>
+        <p class="mt-3 text-muted">Отмечайте настроение в записях дневника — здесь появится график.</p>
+      <% end %>
+    </section>
+
+    <section class="card p-5">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-xl font-semibold">Дневник</h2>
+        <% if current_user.diary_key %><%= link_to "Все записи", journal_entries_path, class: "text-sm font-semibold text-primary" %><% end %>
+      </div>
+      <% if current_user.diary_key.nil? %>
+        <p class="mt-3 text-muted">Дневник мыслей шифруется прямо в вашем браузере — его не прочитает никто, кроме вас. Начнём с создания ключа.</p>
+        <%= link_to new_diary_key_path, class: "btn btn-sm btn-primary mt-3" do %><%= icon :lock, class: "size-4" %> Создать ключ дневника<% end %>
+      <% elsif @entries.any? %>
+        <%= render layout: "journal_entries/vault", locals: { prompt: false } do %>
+          <ul class="mt-3 space-y-2">
+            <% @entries.each do |entry| %>
+              <li>
+                <%= link_to entry, class: "flex items-center gap-3 p-3 panel hover:bg-paper no-underline", data: { diary_target: "entry", payload: entry.payload } do %>
+                  <span class="text-sm text-muted w-14 shrink-0"><%= l(entry.entry_on, format: "%d.%m") %></span>
+                  <span class="flex-1 truncate" data-field="title" data-default="<%= entry.default_title %>"><%= icon :lock, class: "size-3.5 inline tone-sage" %> Зашифровано</span>
+                  <% if entry.mood %><span class="chip"><%= entry.mood %>/10</span><% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% else %>
+        <p class="mt-3 text-muted">Пока пусто. Начните с дневника мыслей — это базовая практика КПТ.</p>
+        <%= link_to "Дневник мыслей", new_journal_entry_path(kind: :thought_record), class: "btn btn-sm mt-3" %>
+      <% end %>
+    </section>
+  </div>
+
+  <section class="card p-5">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-xl font-semibold">Последние результаты тестов</h2>
+      <%= link_to "Пройти тест", assessments_path, class: "text-sm underline" %>
+    </div>
+    <% if @latest_results.any? %>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <% @latest_results.each do |attempt| %>
+          <div class="p-4 panel">
+            <div class="flex items-center justify-between gap-2">
+              <span class="chip bg-dusk-soft"><%= attempt.assessment.short_name %></span>
+              <span class="text-sm text-muted"><%= l(attempt.completed_at.to_date, format: :short) %></span>
+            </div>
+            <% if attempt.assessment.scored_by_subscales? %>
+              <% attempt.scale_scores.each do |s| %>
+                <p class="mt-2 text-sm"><%= s.subscale.title %>: <strong class="tone-<%= s.score_band&.tone %>"><%= s.score %></strong> — <%= s.score_band&.label %></p>
+              <% end %>
+            <% else %>
+              <p class="mt-2"><strong class="text-2xl tone-<%= attempt.score_band&.tone %>"><%= attempt.total_score %></strong> <span class="text-muted">/ <%= attempt.max_score %></span></p>
+              <p class="text-sm"><%= attempt.score_band&.label %></p>
+            <% end %>
+            <div class="mt-3 flex gap-3 text-sm">
+              <%= link_to "Подробнее", result_attempt_path(attempt), class: "underline" %>
+              <%= link_to "Динамика", progress_assessment_path(attempt.assessment), class: "underline" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="mt-3 text-muted">Вы ещё не проходили тесты в этом аккаунте.</p>
+    <% end %>
+  </section>
+
+  <% if @playthroughs.any? %>
+    <section class="card p-5">
+      <h2 class="text-xl font-semibold">Мои истории</h2>
+      <ul class="mt-3 space-y-2">
+        <% @playthroughs.each do |p| %>
+          <li class="flex items-center gap-3 flex-wrap">
+            <span class="flex-1"><%= p.story.title %></span>
+            <span class="chip <%= p.finished? ? "bg-sage-soft" : "bg-primary-soft" %>"><%= p.finished? ? "Концовка: #{p.current_node.ending_title}" : "В процессе" %></span>
+            <%= link_to (p.finished? ? "Разбор" : "Продолжить"), playthrough_path(p), class: "underline text-sm" %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>

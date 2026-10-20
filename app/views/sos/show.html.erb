@@ -1,0 +1,145 @@
+<% page_title "Мне плохо сейчас" %>
+<div class="max-w-2xl mx-auto space-y-8">
+  <header class="text-center space-y-2 animate-fade-up">
+    <h1 class="text-3xl sm:text-4xl font-semibold">Ты здесь. Это пройдёт.</h1>
+    <p class="text-muted">Паника и тревога неприятны, но не опасны. Давай сделаем несколько простых шагов вместе.</p>
+    <nav class="flex justify-center gap-2 pt-2 flex-wrap" aria-label="Разделы помощи">
+      <a href="#breathe" class="btn btn-sm"><%= icon :wind, class: "size-4" %> Дыхание</a>
+      <a href="#ground" class="btn btn-sm"><%= icon :leaf, class: "size-4" %> Заземление</a>
+      <a href="#call" class="btn btn-sm btn-alert"><%= icon :phone, class: "size-4" %> Позвонить</a>
+    </nav>
+  </header>
+
+  <%# ---------- Дыхательный тренажёр ---------- %>
+  <section id="breathe" class="card p-5 sm:p-7 scroll-mt-20" data-controller="breathing"
+           data-breathing-pattern-value="[4,4,4,4]">
+    <h2 class="text-2xl font-semibold">Квадратное дыхание</h2>
+    <p class="text-muted mt-1">Следи за кругом: он растёт на вдохе и сжимается на выдохе. Точка обходит квадрат — по одной стороне на каждую фазу.</p>
+
+    <div class="relative mx-auto mt-5 w-full max-w-[320px] aspect-square">
+      <svg viewBox="0 0 240 240" class="w-full h-full" aria-hidden="true">
+        <rect x="20" y="20" width="200" height="200" rx="18" fill="none" class="stroke-edge-strong" stroke-width="3" />
+        <circle data-breathing-target="circle" cx="120" cy="120" r="60" class="fill-sage-soft stroke-sage" stroke-width="3" />
+        <rect data-breathing-target="dot" x="12" y="12" width="16" height="16" rx="8" class="fill-primary stroke-card" stroke-width="3" />
+      </svg>
+      <div class="absolute inset-0 grid place-items-center text-center pointer-events-none">
+        <div>
+          <p class="text-lg sm:text-xl font-semibold" data-breathing-target="phase" aria-live="polite">Готов(а)?</p>
+          <p class="text-3xl font-bold tabular-nums" data-breathing-target="count"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+      <button type="button" class="btn btn-sage" data-action="breathing#toggle" data-breathing-target="button">Начать</button>
+      <p class="text-sm text-muted" data-breathing-target="cycles"></p>
+    </div>
+
+    <fieldset class="mt-5 grid gap-2 sm:grid-cols-2">
+      <legend class="sr-only">Ритм дыхания</legend>
+      <label class="flex items-center gap-3 p-3 panel cursor-pointer has-[:checked]:bg-sage-soft">
+        <input type="radio" name="pattern" value="[4,4,4,4]" checked data-action="breathing#setPattern" class="accent-[var(--sage)] size-4">
+        <span><span class="font-semibold">Квадрат</span><br><span class="text-sm text-muted">4 · 4 · 4 · 4 секунды</span></span>
+      </label>
+      <label class="flex items-center gap-3 p-3 panel cursor-pointer has-[:checked]:bg-sage-soft">
+        <input type="radio" name="pattern" value="[4,2,6,2]" data-action="breathing#setPattern" class="accent-[var(--sage)] size-4">
+        <span><span class="font-semibold">Длинный выдох</span><br><span class="text-sm text-muted">4 · 2 · 6 · 2 — сильнее успокаивает</span></span>
+      </label>
+    </fieldset>
+    <label class="mt-3 flex items-center gap-2 text-sm text-muted">
+      <input type="checkbox" data-breathing-target="vibrate" class="size-4"> Вибрация при смене фазы (на телефоне)
+    </label>
+  </section>
+
+  <%# ---------- Интерактивное заземление ---------- %>
+  <section id="ground" class="card p-5 sm:p-7 scroll-mt-20" data-controller="grounding">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-2xl font-semibold">Заземление</h2>
+      <p class="text-sm text-muted" data-grounding-target="progress"></p>
+    </div>
+    <p class="text-muted mt-1">Маленькие миссии, которые возвращают внимание в «здесь и сейчас». Можно пропускать.</p>
+
+    <div class="mt-5">
+      <div data-grounding-target="step">
+        <h3 class="text-lg font-semibold">Миссия 1. Найди на картинке 3 зелёных предмета</h3>
+        <p class="text-sm text-muted mt-1">Не спеши. Рассматривай каждый предмет.</p>
+        <div class="mt-3 panel pixelated bg-[#f3e6c8]" data-grounding-target="scene"><%= grounding_scene_svg %></div>
+        <p class="mt-3" aria-live="polite" data-grounding-target="found">Найдено: 0 из 3</p>
+      </div>
+
+      <div data-grounding-target="step" hidden>
+        <h3 class="text-lg font-semibold">Миссия 2. Пять чувств</h3>
+        <p class="text-sm text-muted mt-1">Назови про себя предмет, звук или ощущение — и нажми на квадратик.</p>
+        <div class="mt-4 space-y-3">
+          <% [ [ 5, "вещей, которые видишь" ], [ 4, "звука, которые слышишь" ], [ 3, "ощущения в теле — опору, ткань, температуру" ], [ 2, "запаха" ], [ 1, "вкус во рту" ] ].each do |count, text| %>
+            <div>
+              <p class="text-[15px] mb-1"><strong class=""><%= count %></strong> <%= text %></p>
+              <div class="flex gap-2">
+                <% count.times do %>
+                  <button type="button" class="size-10 panel bg-paper aria-pressed:bg-sage transition-colors" aria-pressed="false"
+                          data-action="grounding#tap" aria-label="Отметить"></button>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div data-grounding-target="step" hidden>
+        <h3 class="text-lg font-semibold">Миссия 3. Опора</h3>
+        <p class="mt-1">Прижми стопы к полу. Почувствуй, как пол держит тебя — весь твой вес. Нажми и удерживай кнопку, медленно выдыхая.</p>
+        <button type="button" class="btn mt-4 w-full relative overflow-hidden select-none touch-none"
+                data-action="pointerdown->grounding#holdStart pointerup->grounding#holdEnd pointerleave->grounding#holdEnd pointercancel->grounding#holdEnd keydown.space->grounding#holdStart keyup.space->grounding#holdEnd contextmenu->grounding#prevent">
+          <span class="absolute inset-y-0 left-0 bg-sage-soft w-0" data-grounding-target="holdFill"></span>
+          <span class="relative" data-grounding-target="holdLabel">Удерживай 5 секунд</span>
+        </button>
+      </div>
+
+      <div data-grounding-target="step" hidden>
+        <h3 class="text-lg font-semibold">Миссия 4. Тёплый выдох</h3>
+        <p class="mt-1">Сделай медленный глубокий выдох — как будто остужаешь горячий чай. Плечи опускаются. Челюсть расслабляется.</p>
+        <button type="button" class="btn btn-sage mt-4" data-action="grounding#next">Я выдохнул(а)</button>
+      </div>
+
+      <div data-grounding-target="step" hidden>
+        <h3 class="text-lg font-semibold">Как ты сейчас?</h3>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <button type="button" class="btn btn-sage" data-action="grounding#better">Немного лучше</button>
+          <button type="button" class="btn" data-action="grounding#same">Так же или хуже</button>
+        </div>
+        <div class="mt-4 p-4 panel bg-sage-soft" data-grounding-target="better" hidden>
+          <p>Ты справился(ась). Тревога — как волна: она поднимается и обязательно спадает. Можно подышать ещё пару минут или записать, что случилось, в дневник.</p>
+        </div>
+        <div class="mt-4 p-4 panel bg-alert-soft" data-grounding-target="same" hidden>
+          <p>Так тоже бывает, и это не твоя вина. Попробуй дыхание с длинным выдохом — или позвони, тебя выслушают бесплатно и анонимно.</p>
+          <a href="#call" class="btn btn-alert btn-sm mt-3"><%= icon :phone, class: "size-4" %> К телефонам помощи</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-5 flex justify-between gap-3">
+      <button type="button" class="btn btn-sm" data-action="grounding#restart" data-grounding-target="restart" hidden>Начать сначала</button>
+      <button type="button" class="btn btn-sm ml-auto" data-action="grounding#next" data-grounding-target="nextButton">Дальше →</button>
+    </div>
+  </section>
+
+  <%# ---------- Экстренный мост ---------- %>
+  <section id="call" class="card p-5 sm:p-7 scroll-mt-20 bg-alert-soft">
+    <h2 class="text-2xl font-semibold">Позвонить и поговорить</h2>
+    <p class="mt-1">Звонки на линии 8-800 бесплатны. Можно не называть своё имя.</p>
+    <ul class="mt-5 grid gap-3">
+      <% @crisis_lines.each do |line| %>
+        <li class="card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold"><%= line.name %></p>
+            <% if line.description %><p class="text-sm text-muted"><%= line.description %></p><% end %>
+            <p class="text-xs text-muted mt-1"><%= [ line.hours, line.region, ("бесплатно" if line.free_of_charge?) ].compact.join(" · ") %></p>
+          </div>
+          <a href="<%= line.tel_href %>" class="btn <%= line.phone == "112" ? "btn-alert" : "btn-primary" %> whitespace-nowrap shrink-0 tabular-nums">
+            <%= icon :phone, class: "size-4" %> <%= line.phone %>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>

@@ -1,0 +1,9 @@
+<%# Сила эмоции хранится внутри зашифрованной записи — у ползунка нет name %>
+<div data-controller="range-value">
+  <label class="label" for="<%= field %>"><%= label %></label>
+  <div class="flex items-center gap-3">
+    <input type="range" id="<%= field %>" min="0" max="100" step="5" value="50" class="flex-1 accent-[var(--primary)] h-8"
+           data-plain="<%= field %>" data-range-value-target="input" data-action="input->range-value#update">
+    <span class="w-14 text-right font-semibold tabular-nums"><span data-range-value-target="output"></span>%</span>
+  </div>
+</div>

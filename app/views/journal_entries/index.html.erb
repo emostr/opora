@@ -1,0 +1,51 @@
+<% page_title "Дневник" %>
+<%= render layout: "journal_entries/vault" do %>
+  <div class="max-w-3xl mx-auto space-y-5">
+    <header class="flex items-end justify-between gap-4 flex-wrap">
+      <div>
+        <h1 class="text-3xl font-bold">Дневник</h1>
+        <p class="text-muted flex items-center gap-2 text-sm mt-1"><%= icon :lock, class: "size-3.5 tone-sage" %> Шифруется в вашем браузере — сервер видит только шифротекст</p>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <%= link_to new_journal_entry_path(kind: :thought_record), class: "btn btn-primary btn-sm" do %><%= icon :plus, class: "size-4" %> Дневник мыслей<% end %>
+        <%= link_to new_journal_entry_path(kind: :free), class: "btn btn-sm" do %><%= icon :plus, class: "size-4" %> Свободная запись<% end %>
+      </div>
+    </header>
+
+    <nav class="flex gap-2" aria-label="Фильтр записей">
+      <%= link_to "Все", journal_entries_path, class: [ "chip no-underline", ("bg-primary-soft text-primary" if params[:kind].blank?) ] %>
+      <%= link_to "Дневник мыслей", journal_entries_path(kind: :thought_record), class: [ "chip no-underline", ("bg-primary-soft text-primary" if params[:kind] == "thought_record") ] %>
+      <%= link_to "Свободные", journal_entries_path(kind: :free), class: [ "chip no-underline", ("bg-primary-soft text-primary" if params[:kind] == "free") ] %>
+    </nav>
+
+    <% if @entries.any? %>
+      <ul class="space-y-3">
+        <% @entries.each do |entry| %>
+          <li>
+            <%= link_to entry, class: "card p-4 flex gap-4 items-start no-underline hover:border-primary transition-colors",
+                               data: { diary_target: "entry", payload: entry.payload } do %>
+              <div class="text-center w-12 shrink-0">
+                <p class="text-2xl font-bold leading-none"><%= entry.entry_on.day %></p>
+                <p class="text-xs text-muted"><%= l(entry.entry_on, format: "%b") %></p>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold truncate" data-field="title" data-default="<%= entry.default_title %>">Расшифровка…</p>
+                <p class="text-sm text-muted line-clamp-2" data-field="preview"></p>
+                <div class="mt-2 flex gap-2 flex-wrap">
+                  <span class="chip <%= "bg-dusk-soft text-dusk border-transparent" if entry.thought_record? %>"><%= entry.thought_record? ? "КПТ" : "Запись" %></span>
+                  <% if entry.mood %><span class="chip">Настроение <%= entry.mood %>/10</span><% end %>
+                  <span class="chip bg-sage-soft text-sage border-transparent" data-section="intensity_drop" hidden>Эмоция −<span data-field="intensity_drop"></span>%</span>
+                </div>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <div class="card p-6 text-center space-y-2">
+        <p class="font-semibold text-lg">Здесь пока тихо</p>
+        <p class="text-muted">Дневник мыслей помогает заметить автоматическую мысль, проверить её и найти более взвешенный взгляд.</p>
+      </div>
+    <% end %>
+  </div>
+<% end %>

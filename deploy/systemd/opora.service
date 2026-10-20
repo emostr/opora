@@ -1,0 +1,30 @@
+# /etc/systemd/system/opora.service
+# sudo systemctl daemon-reload && sudo systemctl enable --now opora
+[Unit]
+Description=Opora (Rails + Puma + Solid Queue)
+After=network.target
+
+[Service]
+Type=simple
+User=opora
+Group=opora
+WorkingDirectory=/srv/opora/current
+EnvironmentFile=/srv/opora/shared/opora.env
+ExecStart=/home/opora/.rbenv/shims/bundle exec puma -C config/puma.rb
+ExecReload=/bin/kill -USR1 $MAINPID
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+# Изоляция процесса
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/srv/opora/shared /srv/opora/current/tmp /srv/opora/current/log /srv/opora/current/storage
+
+# Потолок памяти: на 12 ГБ хватит с огромным запасом
+MemoryMax=1500M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+<fieldset>
+  <legend class="label">Настроение сейчас <span class="font-normal text-muted text-sm">(1 — очень плохо, 10 — отлично)</span></legend>
+  <div class="grid grid-cols-10 gap-1 max-w-md">
+    <% (1..10).each do |value| %>
+      <label class="cursor-pointer">
+        <%= form.radio_button :mood, value, class: "peer sr-only" %>
+        <span class="grid place-items-center h-10 rounded-lg border border-edge-strong bg-card text-sm font-semibold peer-checked:bg-primary peer-checked:border-primary peer-checked:text-on-primary peer-focus-visible:outline-3 peer-focus-visible:outline-primary"><%= value %></span>
+      </label>
+    <% end %>
+  </div>
+</fieldset>

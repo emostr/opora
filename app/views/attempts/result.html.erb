@@ -1,0 +1,88 @@
+<% assessment = @attempt.assessment %>
+<% page_title "Результат: #{assessment.short_name}" %>
+<article class="max-w-3xl mx-auto space-y-6">
+  <div>
+    <%= link_to assessments_path, class: "text-sm inline-flex items-center gap-2 text-muted hover:text-ink" do %><%= icon :back, class: "size-3" %> Все тесты<% end %>
+    <h1 class="mt-3 text-2xl sm:text-3xl font-semibold">Ваш результат</h1>
+    <p class="text-muted"><%= assessment.title %> · <%= l(@attempt.completed_at, format: :long) %></p>
+  </div>
+
+  <% if @attempt.flagged? %>
+    <%= render "shared/crisis_notice" %>
+  <% end %>
+
+  <% unless assessment.scored_by_subscales? %>
+    <% band = @attempt.score_band %>
+    <section class="card p-5 sm:p-7 animate-card-in">
+      <div class="flex items-end gap-4 flex-wrap">
+        <p class="text-5xl font-semibold tabular-nums tone-<%= band&.tone %>"><%= @attempt.total_score %></p>
+        <p class="pb-2 text-muted">из <%= @attempt.max_score %> баллов</p>
+        <% if @previous %>
+          <% delta = @attempt.total_score - @previous.total_score %>
+          <p class="pb-2 ml-auto chip <%= delta.positive? ? "bg-alert-soft" : "bg-sage-soft" %>">
+            <%= delta.zero? ? "Без изменений" : format("%+d", delta) %> с <%= l(@previous.completed_at.to_date, format: :short) %>
+          </p>
+        <% end %>
+      </div>
+      <div class="mt-4"><%= band_strip(assessment.total_bands, @attempt.total_score, @attempt.max_score) %></div>
+      <% if band %>
+        <h2 class="mt-5 text-xl font-semibold"><%= band.label %></h2>
+        <p class="mt-2"><%= band.description %></p>
+        <p class="mt-3 p-3 panel bg-primary-soft text-[15px]"><strong class="">Что можно сделать:</strong> <%= band.recommendation %></p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section class="card p-5 sm:p-7">
+    <h2 class="text-xl font-semibold">Разбивка по субшкалам</h2>
+    <p class="text-sm text-muted mt-1">Видно, что именно «перегружено»: мысли и чувства или тело.</p>
+    <div class="mt-5 space-y-5">
+      <% @scale_scores.each do |scale| %>
+        <% tone = scale.score_band&.tone || (scale.percent >= 60 ? "high" : scale.percent >= 35 ? "moderate" : "calm") %>
+        <div>
+          <div class="flex items-baseline justify-between gap-3">
+            <h3 class="font-semibold"><%= scale.subscale.title %></h3>
+            <p class="tabular-nums whitespace-nowrap"><%= scale.score %> / <%= scale.max_score %></p>
+          </div>
+          <p class="text-sm text-muted mb-2"><%= scale.subscale.description %></p>
+          <%= progress_bar(scale.score, scale.max_score, tone: tone, label: scale.subscale.title) %>
+          <% if scale.score_band %>
+            <div class="mt-3 p-3 panel">
+              <p class="font-semibold tone-<%= scale.score_band.tone %>"><%= scale.score_band.label %></p>
+              <p class="mt-1 text-[15px]"><%= scale.score_band.description %></p>
+              <p class="mt-1 text-[15px] text-muted"><%= scale.score_band.recommendation %></p>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="grid gap-4 sm:grid-cols-2">
+    <div class="card p-5">
+      <h2 class="font-semibold text-lg">Что дальше?</h2>
+      <ul class="mt-3 space-y-2 text-[15px]">
+        <li><%= link_to "Подышать квадратом 2 минуты", sos_path, class: "underline" %></li>
+        <li><%= link_to "Сыграть в историю о тревоге", stories_path, class: "underline" %></li>
+        <li><%= link_to "Записать мысли в дневник КПТ", authenticated? ? new_journal_entry_path(kind: :thought_record) : new_registration_path, class: "underline" %></li>
+      </ul>
+    </div>
+    <div class="card p-5 bg-dusk-soft">
+      <% if authenticated? %>
+        <h2 class="font-semibold text-lg">Динамика</h2>
+        <p class="mt-2 text-[15px]">Результат сохранён в кабинете. Проходите тест раз в 2–4 недели, чтобы видеть, как меняется состояние.</p>
+        <%= link_to "Открыть график", progress_assessment_path(assessment), class: "btn btn-sm mt-3" %>
+      <% else %>
+        <h2 class="font-semibold text-lg">Сохранить результат</h2>
+        <p class="mt-2 text-[15px]">Сейчас результат анонимный и удалится через 7 дней. Создайте аккаунт — он сохранится, и появится график динамики по месяцам.</p>
+        <%= link_to "Создать аккаунт", new_registration_path, class: "btn btn-sm mt-3" %>
+      <% end %>
+    </div>
+  </section>
+
+  <div class="flex flex-wrap gap-3">
+    <%= button_to "Пройти ещё раз", assessment_attempts_path(assessment), class: "btn" %>
+    <%= link_to "Другие тесты", assessments_path, class: "btn" %>
+  </div>
+  <p class="text-xs text-muted">Это результат скрининга, а не диагноз. <%= assessment.source %></p>
+</article>

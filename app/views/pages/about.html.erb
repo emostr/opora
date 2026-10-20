@@ -1,0 +1,29 @@
+<% page_title "О проекте" %>
+<article class="max-w-2xl space-y-6">
+  <h1 class="text-3xl font-semibold">О проекте «Опора»</h1>
+  <div class="card p-5 sm:p-6 space-y-4 prose-cozy">
+    <p>«Опора» — некоммерческий хаб самопомощи. Его цель — сделать доказательную психологическую помощь доступной каждому: бесплатно, без подписок, рекламы и скрытых платежей.</p>
+    <p>Мы используем общепринятые методики самодиагностики и подходы когнитивно-поведенческой терапии (КПТ). Но важно помнить: <strong>результаты тестов — не диагноз</strong>, а повод присмотреться к себе. Диагноз ставит только врач.</p>
+  </div>
+
+  <h2 class="text-2xl font-semibold">Приватность</h2>
+  <div class="card p-5 sm:p-6 space-y-3 text-[15px]">
+    <ul class="space-y-3">
+      <li class="flex gap-3"><%= icon :lock, class: "size-4 mt-1 shrink-0 tone-sage" %><span><strong>Дневник шифруется в вашем браузере.</strong> Ключ получается из вашего пароля и не покидает устройство в открытом виде — сервер хранит только шифротекст. Ваш e-mail тоже хранится зашифрованным.</span></li>
+      <li class="flex gap-3"><%= icon :lock, class: "size-4 mt-1 shrink-0 tone-sage" %><span><strong>Анонимно по умолчанию.</strong> Без аккаунта мы не знаем, кто вы. Анонимные прохождения тестов и игр автоматически удаляются через 7 дней.</span></li>
+      <li class="flex gap-3"><%= icon :lock, class: "size-4 mt-1 shrink-0 tone-sage" %><span><strong>Никаких трекеров.</strong> Ни счётчиков, ни рекламных пикселей, ни внешних шрифтов и скриптов. Сайт работает на собственном сервере.</span></li>
+      <li class="flex gap-3"><%= icon :lock, class: "size-4 mt-1 shrink-0 tone-sage" %><span><strong>Право на забвение.</strong> Аккаунт и все данные удаляются одной кнопкой в настройках — сразу и полностью.</span></li>
+    </ul>
+  </div>
+
+  <h2 class="text-2xl font-semibold">Шифрование дневника: выгода и цена</h2>
+  <%= render "diary_keys/price" %>
+  <p class="text-sm text-muted">Важная оговорка для честности: любой веб-сайт доставляет свой код в браузер сам. Шифрование защищает от утечки сервера, базы и бэкапов — но предполагает, что код сайта не подменён. Поэтому «Опора» не подгружает ни одного скрипта со сторонних серверов.</p>
+
+  <h2 class="text-2xl font-semibold">Источники методик</h2>
+  <div class="card p-5 sm:p-6 text-sm text-muted space-y-2">
+    <% Assessment.published.each do |a| %>
+      <p><strong class="text-ink"><%= a.short_name %>:</strong> <%= a.source %></p>
+    <% end %>
+  </div>
+</article>

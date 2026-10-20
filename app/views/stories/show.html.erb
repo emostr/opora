@@ -1,0 +1,41 @@
+<% content_for(:theme, "pixel-theme") %>
+<% page_title @story.title %>
+<article class="max-w-2xl mx-auto">
+  <%= link_to stories_path, class: "font-pixel text-sm inline-flex items-center gap-2 text-muted hover:text-ink" do %><%= pixel_icon :back, class: "size-3" %> Все истории<% end %>
+  <div class="mt-4 card overflow-hidden animate-card-in">
+    <div class="border-b-2 border-edge bg-[#1d1b33]"><%= scene_image @story.cover_image, alt: "" %></div>
+    <div class="p-5 sm:p-7">
+      <p class="chip <%= @story.intern? ? "bg-dusk-soft" : "bg-lamp-soft" %>"><%= @story.mode_title %></p>
+      <h1 class="mt-3 text-2xl sm:text-3xl font-semibold"><%= @story.title %></h1>
+      <p class="text-muted"><%= @story.condition %> · ~<%= minutes_label(@story.estimated_minutes) %></p>
+      <p class="mt-4 leading-relaxed"><%= @story.summary %></p>
+
+      <% if @story.content_warning %>
+        <p class="mt-4 p-3 panel bg-alert-soft text-sm"><strong class="font-pixel">Бережное предупреждение:</strong> <%= @story.content_warning %></p>
+      <% end %>
+
+      <div class="mt-5">
+        <p class="font-pixel font-semibold mb-2">Шкалы, которые будут меняться</p>
+        <ul class="space-y-2">
+          <% @story.stats.each do |stat| %>
+            <li class="flex items-center gap-3 text-sm">
+              <span class="inline-block size-3 bg-current border-2 border-edge tone-<%= stat.color %>"></span>
+              <span><%= stat.label %></span>
+              <span class="text-muted"><%= stat.higher_is_worse? ? "— чем выше, тем тяжелее" : "— чем выше, тем лучше" %></span>
+            </li>
+          <% end %>
+        </ul>
+        <p class="mt-2 text-sm text-muted">Некоторые выборы станут недоступны, если не хватит сил. Так и бывает в жизни.</p>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <% if @current %>
+          <%= link_to "Продолжить", playthrough_path(@current), class: "btn btn-primary" %>
+          <%= button_to "Начать заново", story_playthroughs_path(@story), class: "btn" %>
+        <% else %>
+          <%= button_to story_playthroughs_path(@story), class: "btn btn-primary" do %><%= pixel_icon :game, class: "size-4" %> Начать историю<% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</article>

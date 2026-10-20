@@ -1,0 +1,31 @@
+<% page_title "Тесты" %>
+<header class="max-w-2xl">
+  <h1 class="text-3xl font-semibold">Умный скрининг</h1>
+  <p class="mt-2 text-muted">Мировые стандарты самодиагностики в формате коротких карточек: один вопрос на экране, без длинных форм. Результат — с разбивкой по клиническим субшкалам.</p>
+</header>
+
+<div class="mt-6 grid gap-4 md:grid-cols-2">
+  <% @assessments.each do |assessment| %>
+    <% last = @last_results[assessment.id] %>
+    <article class="card p-5 flex flex-col">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="chip bg-dusk-soft"><%= assessment.short_name %></span>
+        <span class="chip"><%= questions_label(assessment.questions.size) %></span>
+        <span class="chip">~<%= minutes_label(assessment.estimated_minutes) %></span>
+      </div>
+      <h2 class="mt-3 text-xl font-semibold leading-snug"><%= assessment.title %></h2>
+      <p class="mt-2 text-sm text-muted flex-1"><%= assessment.description %></p>
+      <% if assessment.subscales.any? %>
+        <p class="mt-3 text-sm"><span class="text-muted">Субшкалы:</span> <%= assessment.subscales.map(&:title).join(" · ") %></p>
+      <% end %>
+      <div class="mt-4 flex items-center gap-3 flex-wrap">
+        <%= link_to "Пройти", assessment_path(assessment), class: "btn btn-primary" %>
+        <% if last %>
+          <span class="text-sm text-muted">Последний раз: <%= l(last.completed_at.to_date, format: :long) %></span>
+        <% end %>
+      </div>
+    </article>
+  <% end %>
+</div>
+
+<p class="mt-8 text-sm text-muted max-w-2xl">Тесты — инструмент самонаблюдения, а не диагноз. Если результат вас тревожит, покажите его психиатру или психотерапевту.</p>

@@ -1,0 +1,19 @@
+<% content_for(:theme, "pixel-theme") %>
+<% page_title "Игры-новеллы" %>
+<header class="max-w-2xl">
+  <h1 class="text-3xl font-semibold">Игры-новеллы</h1>
+  <p class="mt-2 text-muted">Короткие текстовые истории в ламповом пиксель-арте. Каждый выбор меняет скрытые шкалы — и показывает, какие действия усиливают тревогу, а какие бережно выводят из неё.</p>
+</header>
+
+<% { "empathy" => "Почувствовать изнутри, как работает психика", "intern" => "Примерить роль психотерапевта и найти когнитивные искажения" }.each do |mode, subtitle| %>
+  <% next unless @stories[mode] %>
+  <section class="mt-10">
+    <h2 class="text-2xl font-semibold"><%= Story::MODE_TITLES[mode] %></h2>
+    <p class="text-muted mt-1 mb-4"><%= subtitle %></p>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <% @stories[mode].each do |story| %>
+        <%= render "stories/card", story: story, finished: @finished.include?(story.id) %>
+      <% end %>
+    </div>
+  </section>
+<% end %>

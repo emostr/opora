@@ -1,0 +1,41 @@
+<% page_title @assessment.title %>
+<article class="max-w-2xl mx-auto">
+  <%= link_to assessments_path, class: "text-sm inline-flex items-center gap-2 text-muted hover:text-ink" do %><%= icon :back, class: "size-3" %> Все тесты<% end %>
+
+  <div class="mt-4 card p-5 sm:p-7 animate-card-in">
+    <span class="chip bg-dusk-soft"><%= @assessment.short_name %></span>
+    <h1 class="mt-3 text-2xl sm:text-3xl font-semibold leading-tight"><%= @assessment.title %></h1>
+    <p class="mt-3 text-muted"><%= @assessment.description %></p>
+
+    <div class="mt-5 p-4 panel bg-primary-soft">
+      <p class="font-semibold mb-1">Как отвечать</p>
+      <p class="text-[15px] leading-relaxed"><%= @assessment.instructions %></p>
+    </div>
+
+    <ul class="mt-5 grid grid-cols-2 gap-3 text-sm">
+      <li class="flex items-center gap-2"><%= icon :chart, class: "size-4 tone-dusk" %> <%= questions_label(@assessment.questions_count) %></li>
+      <li class="flex items-center gap-2"><%= icon :clock, class: "size-4 tone-primary" %> ~<%= minutes_label(@assessment.estimated_minutes) %></li>
+      <li class="flex items-center gap-2"><%= icon :lock, class: "size-4 tone-sage" %> Анонимно</li>
+      <li class="flex items-center gap-2"><%= icon :back, class: "size-4 tone-dusk" %> Можно вернуться назад</li>
+    </ul>
+
+    <div class="mt-6 flex flex-wrap gap-3">
+      <% if @in_progress %>
+        <%= link_to "Продолжить с вопроса #{@in_progress.current_position}", attempt_path(@in_progress), class: "btn btn-primary" %>
+        <%= button_to "Начать заново", assessment_attempts_path(@assessment), class: "btn" %>
+      <% else %>
+        <%= button_to "Начать тест", assessment_attempts_path(@assessment), class: "btn btn-primary" %>
+      <% end %>
+      <% if authenticated? && @completed_count.positive? %>
+        <%= link_to "Моя динамика", progress_assessment_path(@assessment), class: "btn" %>
+      <% end %>
+    </div>
+  </div>
+
+  <% unless authenticated? %>
+    <p class="mt-5 text-sm text-muted">
+      Без регистрации результаты хранятся 7 дней. <%= link_to "Создайте аккаунт", new_registration_path, class: "underline" %>, чтобы видеть динамику состояния по месяцам.
+    </p>
+  <% end %>
+  <p class="mt-3 text-xs text-muted"><%= @assessment.source %></p>
+</article>

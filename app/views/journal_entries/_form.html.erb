@@ -1,0 +1,81 @@
+<%# Открытым текстом отправляются только дата, тип и настроение. Всё остальное шифрует браузер:
+    у текстовых полей нет атрибута name, поэтому без шифрования они на сервер просто не попадут. %>
+<%= form_with model: entry, class: "space-y-5", data: { diary_target: "form", action: "submit->diary#submit" } do |form| %>
+  <%= render "shared/errors", record: entry %>
+  <%= form.hidden_field :kind %>
+  <%= form.hidden_field :payload, data: { diary_payload: true } %>
+
+  <div class="card p-5 grid gap-4 sm:grid-cols-[1fr_2fr]">
+    <div>
+      <%= form.label :entry_on, "Дата", class: "label" %>
+      <%= form.date_field :entry_on, class: "field", max: Time.zone.today %>
+    </div>
+    <div>
+      <label class="label" for="entry_title">Заголовок (необязательно)</label>
+      <input id="entry_title" type="text" class="field" maxlength="120" data-plain="title">
+    </div>
+    <div class="sm:col-span-2"><%= render "journal_entries/mood_picker", form: form %></div>
+  </div>
+
+  <% if entry.thought_record? %>
+    <% [
+         [ :situation, "1. Ситуация", "Что произошло? Где, когда, с кем? Только факты — как будто описывает камера.", "Опишите ситуацию — хотя бы парой слов." ],
+         [ :automatic_thought, "2. Автоматическая мысль", "Что пронеслось в голове? Например: «Я всё испортил(а)», «Они считают меня странным(ой)».", "Запишите автоматическую мысль." ],
+         [ :emotions, "3. Эмоции и ощущения", "Что вы почувствовали? Тревога, стыд, злость, грусть… Что происходило в теле?", nil ]
+       ].each do |field, title, hint, required| %>
+      <div class="card p-5">
+        <label class="label text-lg" for="<%= field %>"><%= title %></label>
+        <p class="text-sm text-muted mb-2"><%= hint %></p>
+        <%= tag.textarea id: field, rows: 3, class: "field", data: { plain: field, required: required } %>
+        <% if field == :emotions %>
+          <div class="mt-4"><%= render "journal_entries/intensity", field: :emotion_intensity_before, label: "Насколько сильная эмоция" %></div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="card p-5">
+      <p class="label text-lg">4. Есть ли здесь когнитивные искажения?</p>
+      <p class="text-sm text-muted mb-3">Отметьте те, что узнаёте. Это не ошибки, а привычные «ловушки» мышления, которые есть у всех.</p>
+      <div class="grid gap-2">
+        <% CognitiveDistortion.all.each do |distortion| %>
+          <label class="flex gap-3 p-3 panel cursor-pointer has-[:checked]:bg-dusk-soft">
+            <input type="checkbox" value="<%= distortion.key %>" class="mt-1 size-4 shrink-0 accent-[var(--dusk)]" data-plain-list="distortions">
+            <span><span class="font-semibold"><%= distortion.name %></span><br><span class="text-sm text-muted"><%= distortion.description %></span></span>
+          </label>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card p-5 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="label" for="evidence_for">5а. Доводы «за» мысль</label>
+        <p class="text-sm text-muted mb-2">Какие факты её подтверждают?</p>
+        <%= tag.textarea id: "evidence_for", rows: 4, class: "field", data: { plain: "evidence_for" } %>
+      </div>
+      <div>
+        <label class="label" for="evidence_against">5б. Доводы «против»</label>
+        <p class="text-sm text-muted mb-2">Что ей противоречит? Что бы сказал друг?</p>
+        <%= tag.textarea id: "evidence_against", rows: 4, class: "field", data: { plain: "evidence_against" } %>
+      </div>
+    </div>
+
+    <div class="card p-5 bg-sage-soft border-transparent">
+      <label class="label text-lg" for="alternative_thought">6. Более взвешенная мысль</label>
+      <p class="text-sm text-muted mb-2">Как можно посмотреть на ситуацию, учитывая все доводы? Не обязательно позитивно — просто реалистично.</p>
+      <%= tag.textarea id: "alternative_thought", rows: 3, class: "field", data: { plain: "alternative_thought" } %>
+      <div class="mt-4"><%= render "journal_entries/intensity", field: :emotion_intensity_after, label: "Насколько сильная эмоция теперь" %></div>
+    </div>
+  <% else %>
+    <div class="card p-5">
+      <label class="label text-lg" for="body">Что у вас на душе?</label>
+      <%= tag.textarea id: "body", rows: 10, class: "field", placeholder: "Можно писать как угодно — без цензуры и запятых.",
+                       data: { plain: "body", required: "Напишите хотя бы пару слов." } %>
+    </div>
+  <% end %>
+
+  <p class="card p-3 bg-alert-soft border-transparent text-[15px]" role="alert" data-diary-target="formError" hidden></p>
+  <div class="flex items-center gap-3 flex-wrap">
+    <%= form.submit "Зашифровать и сохранить", class: "btn btn-primary" %>
+    <p class="text-sm text-muted flex items-center gap-2"><%= icon :lock, class: "size-3.5 tone-sage" %> Шифруется в вашем браузере</p>
+  </div>
+<% end %>

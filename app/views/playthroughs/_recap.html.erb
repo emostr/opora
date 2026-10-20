@@ -1,0 +1,41 @@
+<% summary = playthrough.choice_summary %>
+<div class="space-y-4 animate-fade-up">
+  <h2 class="text-xl font-semibold">Разбор пути</h2>
+  <div class="grid grid-cols-3 gap-2 text-center">
+    <div class="p-3 panel bg-sage-soft"><p class="font-pixel text-2xl"><%= summary["helpful"].to_i %></p><p class="text-xs">помогающих</p></div>
+    <div class="p-3 panel bg-lamp-soft"><p class="font-pixel text-2xl"><%= summary["neutral"].to_i %></p><p class="text-xs">нейтральных</p></div>
+    <div class="p-3 panel bg-alert-soft"><p class="font-pixel text-2xl"><%= summary["harmful"].to_i %></p><p class="text-xs">усиливающих</p></div>
+  </div>
+
+  <% if playthrough.story.intern? && (found = playthrough.recognized_distortions).any? %>
+    <div class="p-4 panel">
+      <p class="font-pixel font-semibold mb-2">Найденные когнитивные искажения</p>
+      <ul class="space-y-2 text-[15px]">
+        <% found.each do |d| %>
+          <li><strong><%= d.name %></strong> — <%= d.description %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <details class="p-4 panel">
+    <summary class="font-pixel font-semibold cursor-pointer">Все мои выборы (<%= playthrough.steps.size %>)</summary>
+    <ol class="mt-3 space-y-3 text-[15px]">
+      <% playthrough.steps.includes(:story_choice).each do |step| %>
+        <% choice = step.story_choice %>
+        <li class="flex gap-3">
+          <span class="mt-1 inline-block size-3 shrink-0 bg-current border-2 border-edge <%= { "helpful" => "tone-sage", "neutral" => "tone-lamp", "harmful" => "tone-alert" }[choice.quality] %>"></span>
+          <span><strong><%= choice.label %></strong><% if choice.feedback.present? %><br><span class="text-muted"><%= choice.feedback %></span><% end %></span>
+        </li>
+      <% end %>
+    </ol>
+  </details>
+
+  <div class="flex flex-wrap gap-3">
+    <%= button_to "Сыграть ещё раз", story_playthroughs_path(playthrough.story), class: "btn btn-primary", form: { data: { turbo_frame: "_top" } } %>
+    <%= link_to "Другие истории", stories_path, class: "btn" %>
+    <% unless authenticated? %>
+      <%= link_to "Сохранить прогресс в аккаунте", new_registration_path, class: "btn" %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<%# Сейф дневника: всё, что внутри, расшифровывается в браузере. prompt: false — без формы разблокировки %>
+<% prompt = local_assigns.fetch(:prompt, true) %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<%= tag.div data: { controller: "diary", diary_user_id_value: current_user.id,
+                    diary_vault_value: current_user.diary_key.client_params.to_json,
+                    diary_rewrap_url_value: diary_key_path, diary_prompt_value: prompt } do %>
+  <% if prompt %>
+    <noscript><p class="card p-4 bg-alert-soft">Записи зашифрованы в браузере — для их чтения нужен включённый JavaScript.</p></noscript>
+    <p class="card p-4 bg-alert-soft" data-diary-target="unsupported" hidden>
+      Этот браузер или соединение не поддерживают расшифровку (нужен современный браузер и HTTPS).
+    </p>
+    <%= render "journal_entries/unlock" %>
+  <% end %>
+  <%= tag.div(hidden: prompt, data: { diary_target: "content" }) { yield } %>
+<% end %>

@@ -1,0 +1,10 @@
+<% page_title @attempt.assessment.title %>
+<div class="max-w-2xl mx-auto">
+  <div class="flex items-center justify-between gap-3 mb-4">
+    <%= link_to assessment_path(@attempt.assessment), class: "text-sm inline-flex items-center gap-2 text-muted hover:text-ink" do %>
+      <%= icon :back, class: "size-3" %> <%= @attempt.assessment.short_name %>
+    <% end %>
+    <span class="text-xs text-muted">Ответы сохраняются автоматически</span>
+  </div>
+  <%= render "attempts/card", attempt: @attempt, question: @question, alarm: params[:alarm].present? %>
+</div>

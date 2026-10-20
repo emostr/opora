@@ -1,0 +1,8 @@
+<% page_title "Редактирование записи" %>
+<%= render layout: "journal_entries/vault" do %>
+  <div class="max-w-2xl mx-auto">
+    <%= link_to @entry, class: "text-sm text-muted inline-flex items-center gap-2 hover:text-ink" do %><%= icon :back, class: "size-3.5" %> К записи<% end %>
+    <h1 class="mt-3 text-3xl font-bold">Редактирование</h1>
+    <div class="mt-5"><%= render "form", entry: @entry %></div>
+  </div>
+<% end %>

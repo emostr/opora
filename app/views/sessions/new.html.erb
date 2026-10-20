@@ -1,0 +1,22 @@
+<% page_title "Вход" %>
+<div class="max-w-md mx-auto">
+  <div class="card p-6 sm:p-8 animate-card-in">
+    <h1 class="text-2xl font-semibold">С возвращением</h1>
+    <p class="text-muted mt-1">Войдите, чтобы открыть дневник и графики динамики.</p>
+    <%= form_with url: session_path, class: "mt-6 space-y-4" do |form| %>
+      <div>
+        <%= form.label :email_address, "Электронная почта", class: "label" %>
+        <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "field" %>
+      </div>
+      <div>
+        <%= form.label :password, "Пароль", class: "label" %>
+        <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "field" %>
+      </div>
+      <%= form.submit "Войти", class: "btn btn-primary w-full" %>
+    <% end %>
+    <div class="mt-5 flex justify-between gap-3 text-sm">
+      <%= link_to "Создать аккаунт", new_registration_path, class: "underline" %>
+      <%= link_to "Забыли пароль?", new_password_path, class: "underline text-muted" %>
+    </div>
+  </div>
+</div>

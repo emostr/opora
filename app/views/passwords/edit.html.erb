@@ -1,0 +1,17 @@
+<% page_title "Новый пароль" %>
+<div class="max-w-md mx-auto">
+  <div class="card p-6 sm:p-8">
+    <h1 class="text-2xl font-semibold">Новый пароль</h1>
+    <%= form_with url: password_path(params[:token]), method: :put, class: "mt-6 space-y-4" do |form| %>
+      <div>
+        <%= form.label :password, "Новый пароль", class: "label" %>
+        <%= form.password_field :password, required: true, minlength: 8, maxlength: 72, autocomplete: "new-password", class: "field" %>
+      </div>
+      <div>
+        <%= form.label :password_confirmation, "Ещё раз", class: "label" %>
+        <%= form.password_field :password_confirmation, required: true, minlength: 8, maxlength: 72, autocomplete: "new-password", class: "field" %>
+      </div>
+      <%= form.submit "Сохранить", class: "btn btn-primary w-full" %>
+    <% end %>
+  </div>
+</div>

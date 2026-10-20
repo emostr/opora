@@ -1,0 +1,43 @@
+<%# Карточка одного вопроса. Заменяется целиком через Turbo Stream после каждого ответа. %>
+<% total = attempt.assessment.questions_count %>
+<% chosen = attempt.answer_for(question) %>
+<section id="question_card" class="space-y-4" data-controller="quiz" data-action="keydown@window->quiz#shortcut turbo:submit-start->quiz#lock">
+  <% if alarm %>
+    <%= render "shared/crisis_notice" %>
+  <% end %>
+
+  <div class="flex items-center gap-3">
+    <div class="flex-1"><%= progress_bar(question.position - 1, total, label: "Прогресс теста") %></div>
+    <span class="text-sm tabular-nums"><%= question.position %>/<%= total %></span>
+  </div>
+
+  <div class="card p-5 sm:p-7 animate-card-in">
+    <% if question.subscale %>
+      <p class="text-xs uppercase tracking-wide text-muted mb-2"><%= question.subscale.title %></p>
+    <% end %>
+    <h1 class="text-xl sm:text-2xl font-semibold leading-snug" id="question_<%= question.id %>"><%= question.prompt %></h1>
+    <% if question.hint %>
+      <p class="mt-2 text-sm text-muted"><%= question.hint %></p>
+    <% end %>
+
+    <div class="mt-5 grid gap-3" role="group" aria-labelledby="question_<%= question.id %>">
+      <% question.options.each_with_index do |option, index| %>
+        <%= button_to attempt_answers_path(attempt), params: { option_id: option.id },
+              class: "option-button", aria: { pressed: (chosen&.assessment_option_id == option.id) },
+              data: { quiz_target: "option" } do %>
+          <span class="option-key"><%= index + 1 %></span>
+          <span class="pt-0.5 leading-snug"><%= option.label %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between gap-3">
+    <% if attempt.first_question? %>
+      <span></span>
+    <% else %>
+      <%= button_to back_attempt_path(attempt), method: :patch, class: "btn btn-sm" do %><%= icon :back, class: "size-3" %> Назад<% end %>
+    <% end %>
+    <p class="hidden sm:block text-xs text-muted">Можно отвечать клавишами 1–<%= question.options.size %></p>
+  </div>
+</section>

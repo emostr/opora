@@ -1,0 +1,30 @@
+<% page_title "Настройки" %>
+<div class="max-w-xl mx-auto space-y-6">
+  <%= link_to cabinet_path, class: "text-sm inline-flex items-center gap-2 text-muted hover:text-ink" do %><%= icon :back, class: "size-3" %> Кабинет<% end %>
+  <h1 class="text-3xl font-semibold">Настройки</h1>
+
+  <%= form_with model: current_user, url: account_path, method: :patch, class: "card p-5 space-y-4" do |form| %>
+    <%= render "shared/errors", record: current_user %>
+    <div>
+      <%= form.label :display_name, "Как к вам обращаться", class: "label" %>
+      <%= form.text_field :display_name, maxlength: 40, class: "field" %>
+    </div>
+    <div>
+      <%= form.label :time_zone, "Часовой пояс", class: "label" %>
+      <%= form.select :time_zone, User.time_zone_options, {}, class: "field" %>
+    </div>
+    <%= form.submit "Сохранить", class: "btn btn-primary" %>
+  <% end %>
+
+  <section class="card p-5 bg-alert-soft space-y-3">
+    <h2 class="text-xl font-semibold">Удалить аккаунт</h2>
+    <p class="text-[15px]">Аккаунт, все записи дневника, результаты тестов и прохождения игр будут удалены сразу и безвозвратно.</p>
+    <%= form_with url: account_path, method: :delete, class: "space-y-3", data: { turbo_confirm: "Точно удалить всё? Это нельзя отменить." } do |form| %>
+      <div>
+        <%= form.label :password, "Подтвердите паролем", class: "label" %>
+        <%= form.password_field :password, required: true, autocomplete: "current-password", class: "field" %>
+      </div>
+      <%= form.submit "Удалить навсегда", class: "btn btn-alert" %>
+    <% end %>
+  </section>
+</div>

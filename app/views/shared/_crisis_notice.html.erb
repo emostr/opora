@@ -1,0 +1,9 @@
+<div class="card bg-alert-soft p-4 sm:p-5 animate-fade-up" role="alert">
+  <p class="font-semibold text-lg">Спасибо, что ответили честно</p>
+  <p class="mt-1 text-[15px]">Если вам сейчас тяжело или приходят мысли о смерти — вы не обязаны справляться в одиночку. Специалисты готовы выслушать бесплатно и анонимно.</p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <a href="tel:88002000122" class="btn btn-alert btn-sm"><%= icon :phone, class: "size-4" %> 8-800-2000-122</a>
+    <a href="tel:112" class="btn btn-sm">112 — если есть угроза жизни</a>
+    <%= link_to "Все линии помощи", sos_path(anchor: "call"), class: "btn btn-sm", data: { turbo_frame: "_top" } %>
+  </div>
+</div>

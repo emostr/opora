@@ -1,0 +1,20 @@
+ru:
+  activerecord:
+    models:
+      user: Пользователь
+      journal_entry: Запись дневника
+    attributes:
+      user:
+        email_address: Электронная почта
+        password: Пароль
+        password_confirmation: Подтверждение пароля
+        display_name: Имя
+        time_zone: Часовой пояс
+      journal_entry:
+        entry_on: Дата
+        mood: Настроение
+        body: Текст записи
+        situation: Ситуация
+        automatic_thought: Автоматическая мысль
+        emotion_intensity_before: Сила эмоции
+        emotion_intensity_after: Сила эмоции после

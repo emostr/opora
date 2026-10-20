@@ -1,0 +1,43 @@
+<% page_title "Запись дневника" %>
+<%= render layout: "journal_entries/vault" do %>
+  <article class="max-w-2xl mx-auto space-y-4" data-diary-target="entry" data-payload="<%= @entry.payload %>">
+    <%= link_to journal_entries_path, class: "text-sm text-muted inline-flex items-center gap-2 hover:text-ink" do %><%= icon :back, class: "size-3.5" %> Дневник<% end %>
+    <header>
+      <p class="text-muted"><%= l(@entry.entry_on, format: :long) %></p>
+      <h1 class="text-3xl font-bold" data-field="title" data-default="<%= @entry.default_title %>">Расшифровка…</h1>
+      <div class="mt-2 flex gap-2 flex-wrap">
+        <% if @entry.mood %><span class="chip">Настроение <%= @entry.mood %>/10</span><% end %>
+        <span class="chip" data-section="intensity" hidden>Эмоция: <span data-field="intensity"></span></span>
+      </div>
+    </header>
+
+    <% if @entry.thought_record? %>
+      <% [ [ :situation, "Ситуация" ], [ :automatic_thought, "Автоматическая мысль" ], [ :emotions, "Эмоции и ощущения" ],
+           [ :evidence_for, "Доводы «за»" ], [ :evidence_against, "Доводы «против»" ] ].each do |field, title| %>
+        <section class="card p-5" data-section="<%= field %>" hidden>
+          <h2 class="font-semibold text-muted text-sm"><%= title %></h2>
+          <p class="mt-1 whitespace-pre-line leading-relaxed" data-field="<%= field %>"></p>
+        </section>
+      <% end %>
+      <section class="card p-5 bg-dusk-soft border-transparent" data-distortions-section hidden>
+        <h2 class="font-semibold">Искажения, которые вы заметили</h2>
+        <ul class="mt-2 space-y-3">
+          <% CognitiveDistortion.all.each do |d| %>
+            <li data-distortion="<%= d.key %>" hidden><strong><%= d.name %>.</strong> <span class="text-muted">Вопрос себе: <%= d.challenge_question %></span></li>
+          <% end %>
+        </ul>
+      </section>
+      <section class="card p-5 bg-sage-soft border-transparent" data-section="alternative_thought" hidden>
+        <h2 class="font-semibold text-sm">Более взвешенная мысль</h2>
+        <p class="mt-1 text-lg whitespace-pre-line leading-relaxed" data-field="alternative_thought"></p>
+      </section>
+    <% else %>
+      <section class="card p-5"><p class="whitespace-pre-line leading-relaxed" data-field="body"></p></section>
+    <% end %>
+
+    <div class="flex gap-3">
+      <%= link_to "Изменить", edit_journal_entry_path(@entry), class: "btn btn-sm" %>
+      <%= button_to "Удалить", @entry, method: :delete, class: "btn btn-sm", form: { data: { turbo_confirm: "Удалить запись навсегда? Восстановить её будет нельзя." } } %>
+    </div>
+  </article>
+<% end %>

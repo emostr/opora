@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Простой деплой на домашний сервер: git pull → bundle → assets → migrate → seed → restart.
+# Запускать от пользователя opora в /srv/opora/current
+set -euo pipefail
+cd /srv/opora/current
+set -a; source /srv/opora/shared/opora.env; set +a
+git pull --ff-only
+bundle config set --local deployment true
+bundle config set --local without "development test"
+bundle install --quiet
+bin/rails assets:precompile
+bin/rails db:prepare
+bin/rails db:seed
+sudo systemctl restart opora
+sleep 3
+curl -fsS -o /dev/null -w "health: %{http_code}\n" http://127.0.0.1:3000/up

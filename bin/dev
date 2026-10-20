@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# Сервер разработки: Puma + пересборка Tailwind на лету (плагин tailwindcss в config/puma.rb).
+# Foreman не нужен.
+
+export PORT="${PORT:-3000}"
+
+# Let the debug gem allow remote connections,
+# but avoid loading until `debugger` is called
+export RUBY_DEBUG_OPEN="true"
+export RUBY_DEBUG_LAZY="true"
+
+exec bin/rails server -p "$PORT" "$@"

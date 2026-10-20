@@ -1,0 +1,48 @@
+<section class="max-w-lg mx-auto card p-6 sm:p-8" data-diary-target="locked" hidden>
+  <span class="grid place-items-center size-12 rounded-xl bg-primary-soft text-primary"><%= icon :lock, class: "size-6" %></span>
+
+  <div data-unlock-step>
+    <h1 class="mt-4 text-2xl font-bold">Дневник зашифрован</h1>
+    <p class="mt-1 text-[15px] text-muted">Введите пароль от аккаунта, чтобы расшифровать записи на этом устройстве. Ключ останется здесь до выхода из аккаунта.</p>
+    <form class="mt-5 space-y-3" data-action="submit->diary#unlock">
+      <label class="label" for="unlock_password">Пароль</label>
+      <input id="unlock_password" type="password" class="field" autocomplete="current-password" required data-diary-target="password">
+      <button type="submit" class="btn btn-primary w-full">Открыть дневник</button>
+    </form>
+  </div>
+
+  <p class="mt-3 text-sm tone-alert" role="alert" data-diary-target="unlockError" hidden></p>
+
+  <details class="mt-5 panel p-4" data-unlock-step>
+    <summary class="font-semibold cursor-pointer">Забыли или сбросили пароль?</summary>
+    <form class="mt-3 space-y-3" data-action="submit->diary#unlockWithRecovery">
+      <label class="label" for="unlock_recovery">Ключ восстановления</label>
+      <input id="unlock_recovery" type="text" class="field font-mono uppercase" autocomplete="off" spellcheck="false"
+             placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" required data-diary-target="recovery">
+      <button type="submit" class="btn w-full">Открыть ключом восстановления</button>
+    </form>
+  </details>
+
+  <details class="mt-3 panel p-4" data-unlock-step>
+    <summary class="font-semibold cursor-pointer text-muted">Потеряли и пароль, и ключ восстановления?</summary>
+    <p class="mt-2 text-[15px]">Тогда записи, к сожалению, не восстановить — такова цена полной приватности. Можно начать дневник заново: все старые записи будут удалены.</p>
+    <%= form_with url: diary_key_path, method: :delete, class: "mt-3 space-y-3",
+                  data: { turbo_confirm: "Удалить все записи дневника и создать новый ключ? Это нельзя отменить." } do |form| %>
+      <%= form.label :current_password, "Текущий пароль от аккаунта", class: "label" %>
+      <%= form.password_field :current_password, required: true, autocomplete: "current-password", class: "field" %>
+      <%= form.submit "Удалить записи и начать заново", class: "btn btn-alert w-full" %>
+    <% end %>
+  </details>
+
+  <div data-diary-target="rewrap" hidden>
+    <h1 class="mt-4 text-2xl font-bold">Ключ подошёл</h1>
+    <p class="mt-1 text-[15px] text-muted">Введите текущий пароль от аккаунта — дневник снова будет открываться паролем. Ключ восстановления продолжит работать.</p>
+    <form class="mt-4 space-y-3" data-action="submit->diary#rewrap">
+      <label class="label" for="rewrap_password">Текущий пароль</label>
+      <input id="rewrap_password" type="password" class="field" autocomplete="current-password" required data-diary-target="rewrapPassword">
+      <p class="text-sm tone-alert" role="alert" data-diary-target="rewrapError" hidden></p>
+      <button type="submit" class="btn btn-primary w-full">Сохранить</button>
+    </form>
+    <button type="button" class="mt-3 text-sm text-muted underline" data-action="diary#skipRewrap">Позже</button>
+  </div>
+</section>

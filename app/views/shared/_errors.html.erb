@@ -1,0 +1,6 @@
+<% if record.errors.any? %>
+  <div class="p-3 panel bg-alert-soft text-[15px]" role="alert">
+    <p class="font-semibold mb-1">Проверьте, пожалуйста:</p>
+    <ul class="list-disc pl-5"><% record.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+  </div>
+<% end %>

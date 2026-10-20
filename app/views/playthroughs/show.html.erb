@@ -1,0 +1,11 @@
+<% content_for(:theme, "pixel-theme") %>
+<% page_title @playthrough.story.title %>
+<div class="max-w-3xl mx-auto">
+  <div class="flex items-center justify-between gap-3 mb-4">
+    <%= link_to story_path(@playthrough.story), class: "font-pixel text-sm inline-flex items-center gap-2 text-muted hover:text-ink" do %>
+      <%= pixel_icon :back, class: "size-3" %> <%= @playthrough.story.title %>
+    <% end %>
+    <span class="chip"><%= @playthrough.story.mode_title %></span>
+  </div>
+  <%= render "playthroughs/game", playthrough: @playthrough, last_choice: nil %>
+</div>

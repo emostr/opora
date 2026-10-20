@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <title><%= content_for(:title) || "Опора — бесплатная психологическая самопомощь" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="description" content="Бесплатный хаб самопомощи: клинические тесты, игры-новеллы о психике, дыхательный тренажёр и зашифрованный дневник КПТ.">
+    <meta name="application-name" content="Опора">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1f28" media="(prefers-color-scheme: dark)">
+    <meta name="referrer" content="same-origin">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= javascript_tag nonce: true do %>
+      try { var t = localStorage.getItem("opora-theme"); if (t) document.documentElement.dataset.theme = t } catch (e) {}
+    <% end %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-dvh flex flex-col antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 btn">К содержимому</a>
+
+    <header class="sticky top-0 z-30 bg-card/90 backdrop-blur border-b border-edge">
+      <div class="mx-auto max-w-5xl px-4 h-16 flex items-center gap-3">
+        <%= link_to root_path, class: "flex items-center gap-2 no-underline shrink-0", aria: { label: "Опора — на главную" } do %>
+          <span class="grid place-items-center size-9 rounded-xl bg-primary text-on-primary"><%= icon :shield, class: "size-5" %></span>
+          <span class="font-bold text-lg tracking-tight hidden min-[380px]:inline">Опора</span>
+        <% end %>
+
+        <nav class="hidden md:flex items-center gap-1 ml-4" aria-label="Основная навигация">
+          <%= nav_link "Тесты", assessments_path, icon: :chart, active: controller_name.in?(%w[assessments attempts]) %>
+          <%= nav_link "Игры", stories_path, icon: :game, active: controller_name.in?(%w[stories playthroughs]) %>
+          <%= nav_link "Дневник", authenticated? ? journal_entries_path : new_registration_path, icon: :book, active: controller_name == "journal_entries" %>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-2">
+          <%= link_to sos_path, class: "btn btn-alert btn-sm sos-button whitespace-nowrap", data: { turbo_prefetch: true } do %>
+            <%= icon :heart, class: "size-4" %> Мне плохо сейчас
+          <% end %>
+          <button type="button" class="btn btn-sm !px-2.5 hidden sm:inline-flex" data-controller="theme" data-action="theme#toggle" aria-label="Переключить тему">
+            <%= icon :moon, class: "size-4" %>
+          </button>
+          <% if authenticated? %>
+            <%= link_to cabinet_path, class: "btn btn-sm !px-2.5 hidden md:inline-flex", aria: { label: "Личный кабинет" } do %>
+              <%= icon :user, class: "size-4" %>
+            <% end %>
+          <% else %>
+            <%= link_to "Войти", new_session_path, class: "btn btn-sm hidden md:inline-flex" %>
+          <% end %>
+        </div>
+      </div>
+    </header>
+
+    <div class="mx-auto w-full max-w-5xl px-4">
+      <% flash.each do |type, message| %>
+        <div class="mt-4 card <%= flash_tone(type) %> px-4 py-3 flex items-start gap-3 animate-fade-up" role="status" data-controller="flash">
+          <p class="flex-1 text-[15px]"><%= message %></p>
+          <button type="button" class="text-muted hover:text-ink px-1" data-action="flash#dismiss" aria-label="Закрыть">✕</button>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Игровые страницы включают пиксельную тему через content_for(:theme, "pixel-theme") %>
+    <div class="flex-1 flex <%= yield(:theme) %>">
+      <main id="main" class="flex-1 mx-auto w-full max-w-5xl px-4 pt-6 pb-28 md:pb-12">
+        <%= yield %>
+      </main>
+    </div>
+
+    <footer class="border-t border-edge bg-card pb-24 md:pb-0">
+      <div class="mx-auto max-w-5xl px-4 py-8 grid gap-6 md:grid-cols-3 text-sm">
+        <div>
+          <p class="font-bold text-base mb-2">Опора</p>
+          <p class="text-muted">Бесплатно. Без подписок, рекламы и скрытых платежей. Навсегда.</p>
+        </div>
+        <div>
+          <p class="text-muted">
+            Платформа — инструмент самопомощи и психопросвещения. Она не ставит диагнозы и не заменяет консультацию врача или психотерапевта.
+          </p>
+        </div>
+        <div class="space-y-1">
+          <p>Если есть угроза жизни — звоните <a href="tel:112" class="font-semibold underline">112</a>.</p>
+          <p><%= link_to "Линии психологической помощи", sos_path(anchor: "call"), class: "underline" %></p>
+          <p><%= link_to "О проекте и приватности", about_path, class: "underline" %></p>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-edge pb-[env(safe-area-inset-bottom)]" aria-label="Нижняя навигация">
+      <div class="grid grid-cols-4">
+        <%= tab_link "Главная", root_path, icon: :home %>
+        <%= tab_link "Тесты", assessments_path, icon: :chart %>
+        <%= tab_link "Игры", stories_path, icon: :game %>
+        <%= tab_link (authenticated? ? "Кабинет" : "Войти"), (authenticated? ? cabinet_path : new_session_path), icon: :user %>
+      </div>
+    </nav>
+  </body>
+</html>
