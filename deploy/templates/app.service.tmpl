@@ -1,0 +1,31 @@
+# Сгенерировано deploy.sh из deploy/templates/app.service.tmpl — не редактируйте вручную.
+[Unit]
+Description=Опора (${APP_NAME}): Rails + Puma + Solid Queue
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=${APP_USER}
+Group=${APP_USER}
+WorkingDirectory=${APP_DIR}/current
+EnvironmentFile=${ENV_FILE}
+Environment=RBENV_ROOT=${RBENV_ROOT}
+Environment=PATH=${RBENV_ROOT}/shims:${RBENV_ROOT}/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=${RBENV_ROOT}/shims/bundle exec puma -C config/puma.rb
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+KillMode=mixed
+
+# Изоляция процесса
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=${APP_DIR}/shared
+MemoryMax=1500M
+
+[Install]
+WantedBy=multi-user.target

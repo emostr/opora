@@ -1,0 +1,48 @@
+# Сгенерировано deploy.sh — общая часть сайта (подключается в http- и https-блоках).
+root ${APP_DIR}/current/public;
+client_max_body_size 1m;
+
+# Приватность: в access-лог не пишем IP посетителей
+access_log /var/log/nginx/${APP_NAME}.access.log ${APP_NAME}_private;
+error_log /var/log/nginx/${APP_NAME}.error.log warn;
+
+# Заголовки безопасности страниц (HSTS, CSP, nosniff, Referrer-Policy) выставляет Rails.
+# Nginx добавляет их только к статике, которую отдаёт сам, — чтобы не было дублей.
+
+gzip on;
+gzip_comp_level 6;
+gzip_min_length 512;
+gzip_vary on;
+gzip_types text/css application/javascript image/svg+xml application/json text/plain text/vnd.turbo-stream.html;
+
+# Ассеты с хешем в имени — кешируем навсегда и отдаём без Rails
+location /assets/ {
+  add_header Cache-Control "public, max-age=31536000, immutable";
+  add_header X-Content-Type-Options nosniff always;
+  try_files $uri =404;
+}
+
+# Вход, регистрация и сброс пароля — с ограничением частоты (в дополнение к rate_limit в Rails)
+location ~ ^/(session|registration|passwords) {
+  limit_req zone=${APP_NAME}_auth burst=5 nodelay;
+  try_files $uri @app;
+}
+
+location / {
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy same-origin always;
+  try_files $uri @app;
+}
+
+location @app {
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()" always;
+  proxy_pass http://${APP_NAME}_puma;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_redirect off;
+  proxy_read_timeout 30s;
+}
+
+error_page 502 503 504 /502.html;

@@ -104,24 +104,49 @@ node --test test/javascript    # 11 тестов шифрования дневн
 
 ## Деплой на домашний Debian (Nginx + Puma)
 
+Всё делает один скрипт `deploy.sh` с настройками в `deploy.conf`.
+
+**Первая установка** (на сервере с Debian 12/13):
+
 ```bash
-sudo apt install nginx sqlite3 certbot python3-certbot-nginx build-essential libyaml-dev
-sudo adduser --system --group --home /home/opora opora     # + rbenv с Ruby 4.0.7 для этого пользователя
-sudo mkdir -p /srv/opora/shared /srv/opora/backups && sudo chown -R opora: /srv/opora
-sudo -u opora git clone <репозиторий> /srv/opora/current
-sudo -u opora cp /srv/opora/current/deploy/opora.env.example /srv/opora/shared/opora.env   # заполнить, chmod 600
-sudo cp /srv/opora/current/deploy/systemd/opora.service /etc/systemd/system/
-sudo cp /srv/opora/current/deploy/nginx/opora.conf /etc/nginx/sites-available/opora
-sudo ln -s /etc/nginx/sites-available/opora /etc/nginx/sites-enabled/
-sudo certbot --nginx -d oporaforyou.ru -d www.oporaforyou.ru
-sudo -u opora /srv/opora/current/deploy/bin/deploy          # bundle, assets, migrate, seed, restart
+git clone https://github.com/emostr/opora.git ~/opora && cd ~/opora
+cp deploy.conf.example deploy.conf && nano deploy.conf     # домен, e-mail для сертификата и т. д.
+# с компьютера разработки: scp config/master.key <сервер>:~/opora/master.key
+sudo ./deploy.sh install
 ```
 
-- **Puma:** 2 процесса × 3 потока (`WEB_CONCURRENCY=2` под 4 ядра i5-2400); Solid Queue работает внутри Puma (`SOLID_QUEUE_IN_PUMA=1`), отдельный сервис не нужен.
-- **Nginx** отдаёт `/assets` с вечным кешем и gzip, не пишет IP в access-лог, ограничивает частоту запросов к входу.
-- **Бэкапы:** `deploy/bin/backup` делает горячий `.backup` SQLite. В cron: `30 3 * * * /srv/opora/current/deploy/bin/backup`. Храните бэкапы БД и `master.key` **в разных местах**.
-- Без домена (проверка в локальной сети) поставьте `FORCE_SSL=false ASSUME_SSL=false` и добавьте IP в `APP_HOSTS`.
-- Для сброса пароля по почте задайте `SMTP_*` в `opora.env`.
+`install` ставит пакеты, создаёт пользователя `opora`, компилирует Ruby из `.ruby-version` (через rbenv, 5–15 минут, один раз), настраивает Nginx, сервис systemd, сертификат Let's Encrypt, ежедневные бэкапы, файрвол ufw и автообновления безопасности — и выкладывает первую версию. Запускать можно повторно.
+
+**Дальше** скрипт доступен как команда `opora`:
+
+| Команда | Что делает |
+|---|---|
+| `sudo opora` | выложить свежую версию из git: бэкап БД → гемы → ассеты → миграции → переключение → проверка `/up`; если новая версия не поднялась — автоматический откат |
+| `sudo opora rollback` | вернуть предыдущую версию кода |
+| `sudo opora status` | сервис, версия, бэкапы, срок сертификата, диск, память |
+| `sudo opora logs` | журнал приложения в реальном времени |
+| `sudo opora backup` / `restore <файл>` | бэкап базы сейчас / восстановление из бэкапа |
+| `sudo opora config` | применить изменения `deploy.conf` без выкладки кода |
+| `sudo opora ssl` | получить сертификат, если не получилось при установке |
+| `sudo opora console` | консоль Rails |
+| `sudo opora deploy-key` | SSH-ключ, если репозиторий станет приватным |
+| `opora check` | проверить `deploy.conf` |
+
+Устройство на сервере:
+
+```
+/srv/opora/
+├── current → releases/20261022170501     атомарно переключаемая ссылка
+├── releases/                             последние KEEP_RELEASES версий для отката
+├── shared/  storage/ (SQLite, 700) · config/master.key (600) · opora.env · bundle/ · log/ · tmp/
+└── backups/ production-<дата>-<daily|before-deploy|manual>.sqlite3.gz
+```
+
+- **Puma** слушает только `127.0.0.1` — снаружи сайт доступен лишь через Nginx; 2 процесса × 3 потока под 4 ядра i5-2400; Solid Queue (очистка анонимных данных) работает внутри Puma.
+- **Nginx** отдаёт `/assets` с вечным кешем и gzip, не пишет IP посетителей в лог, ограничивает частоту запросов к входу. Конфиги генерируются из `deploy/templates/`.
+- **Логи** приложения — в journald (`sudo opora logs`).
+- **Бэкапы:** горячий `.backup` SQLite с проверкой целостности — ежедневно и перед каждой выкладкой. Копируйте `/srv/opora/backups` на другой диск; `master.key` храните **отдельно** от бэкапов.
+- **Домашний сервер:** домен должен указывать на внешний IP роутера, порты 80 и 443 — проброшены на компьютер. Без HTTPS (`USE_SSL=false`) сайт работает, но браузеры не дадут шифровать дневник.
 
 ## Шифрование дневника в браузере
 

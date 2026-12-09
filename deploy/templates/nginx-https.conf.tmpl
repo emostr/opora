@@ -1,0 +1,33 @@
+# Сгенерировано deploy.sh — режим HTTPS с сертификатом Let's Encrypt.
+upstream ${APP_NAME}_puma {
+  server 127.0.0.1:${PORT} fail_timeout=0;
+}
+limit_req_zone $binary_remote_addr zone=${APP_NAME}_auth:10m rate=10r/m;
+log_format ${APP_NAME}_private '[$time_local] "$request" $status $body_bytes_sent $request_time';
+
+server {
+  listen 80;
+  listen [::]:80;
+  server_name ${SERVER_NAMES};
+
+  location /.well-known/acme-challenge/ { root /var/www/letsencrypt; }
+  location / { return 301 https://${DOMAIN}$request_uri; }
+}
+
+server {
+  # «listen … http2» понимают и nginx 1.22 (Debian 12), и новые версии
+  listen 443 ssl http2;
+  listen [::]:443 ssl http2;
+  server_name ${SERVER_NAMES};
+
+  ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_prefer_server_ciphers off;
+  ssl_session_cache shared:${APP_NAME}_ssl:10m;
+  ssl_session_timeout 1d;
+
+  # HSTS выставляет Rails (config.force_ssl)
+
+  include /etc/nginx/snippets/${APP_NAME}-app.conf;
+}

@@ -1,0 +1,16 @@
+# Сгенерировано deploy.sh — режим HTTP (USE_SSL=false или до получения сертификата).
+upstream ${APP_NAME}_puma {
+  server 127.0.0.1:${PORT} fail_timeout=0;
+}
+limit_req_zone $binary_remote_addr zone=${APP_NAME}_auth:10m rate=10r/m;
+log_format ${APP_NAME}_private '[$time_local] "$request" $status $body_bytes_sent $request_time';
+
+server {
+  listen 80;
+  listen [::]:80;
+  server_name ${SERVER_NAMES};
+
+  location /.well-known/acme-challenge/ { root /var/www/letsencrypt; }
+
+  include /etc/nginx/snippets/${APP_NAME}-app.conf;
+}

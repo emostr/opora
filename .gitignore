@@ -36,3 +36,7 @@
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
+
+# Настройки и ключ для deploy.sh — содержат секреты
+/deploy.conf
+/master.key
