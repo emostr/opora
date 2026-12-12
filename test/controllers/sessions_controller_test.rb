@@ -6,6 +6,23 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "new" do
     get new_session_path
     assert_response :success
+    assert_select "main", text: /Если вы потеряете пароль, восстановить доступ к аккаунту не получится/
+    assert_select "main", text: /Храните пароль и ключ восстановления дневника в надёжном месте/
+    assert_select "a[href='/passwords/new']", count: 0
+  end
+
+  test "password reset routes and tokens are disabled" do
+    get "/passwords/new"
+    assert_response :not_found
+
+    post "/passwords", params: { email_address: @user.email_address }
+    assert_response :not_found
+
+    put "/passwords/old-token", params: { password: "new-password" }
+    assert_response :not_found
+
+    assert_not_respond_to @user, :password_reset_token
+    assert @user.reload.authenticate("password")
   end
 
   test "create with valid credentials" do

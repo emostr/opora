@@ -34,7 +34,7 @@ class DiaryKeysController < ApplicationController
     end
   end
 
-  # Крайний случай: забыты и пароль, и ключ восстановления. Стираем ключ и все записи — начать заново.
+  # Создание нового дневника удаляет старый ключ и все записи после проверки пароля.
   def destroy
     unless current_user.authenticate(params[:current_password].to_s)
       return redirect_to journal_entries_path, alert: "Неверный пароль — дневник не тронут."

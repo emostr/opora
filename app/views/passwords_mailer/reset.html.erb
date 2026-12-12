@@ -1,4 +1,0 @@
-<p>Здравствуйте!</p>
-<p>Вы запросили сброс пароля на платформе «Опора». Ссылка действует <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %>:</p>
-<p><%= link_to "Задать новый пароль", edit_password_url(@user.password_reset_token) %></p>
-<p>Если это были не вы — просто проигнорируйте письмо.</p>

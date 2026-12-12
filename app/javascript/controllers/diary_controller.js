@@ -37,7 +37,7 @@ export default class extends Controller {
       this.passwordTarget.value = ""
       await this.remember(key)
     } catch (e) {
-      this.say(this.unlockErrorTarget, "Пароль не подошёл. Если вы недавно сбрасывали пароль — используйте ключ восстановления ниже.")
+      this.say(this.unlockErrorTarget, "Пароль не подошёл. Попробуйте ещё раз или откройте дневник ключом восстановления.")
     } finally {
       idle(button)
     }

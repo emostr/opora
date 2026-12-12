@@ -29,7 +29,7 @@ class JournalAndAccountTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "h2", /Цена полной приватности/
-    assert_match "пропадут навсегда", response.body
+    assert_select "li", text: "Без пароля и ключа восстановления записи невозможно расшифровать."
     assert_equal "no-store", response.headers["Cache-Control"]
   end
 
@@ -162,13 +162,5 @@ class JournalAndAccountTest < ActionDispatch::IntegrationTest
     assert_equal 0, JournalEntry.where(user_id: user.id).count
     assert_equal 0, DiaryKey.where(user_id: user.id).count
     assert_equal '"storage"', response.headers["Clear-Site-Data"]
-  end
-
-  test "password reset warns that the diary needs the recovery key" do
-    user = users(:one)
-    user.create_diary_key!(fake_diary_key_params)
-    put password_path(user.password_reset_token), params: { password: "new-password", password_confirmation: "new-password" }
-    follow_redirect!
-    assert_match "ключ восстановления", response.body
   end
 end

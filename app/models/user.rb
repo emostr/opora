@@ -1,5 +1,5 @@
 class User < ApplicationRecord
-  has_secure_password
+  has_secure_password reset_token: false
   has_many :sessions, dependent: :destroy
   has_many :assessment_attempts, dependent: :destroy
   has_many :playthroughs, dependent: :destroy

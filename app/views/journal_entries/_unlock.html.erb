@@ -14,7 +14,7 @@
   <p class="mt-3 text-sm tone-alert" role="alert" data-diary-target="unlockError" hidden></p>
 
   <details class="mt-5 panel p-4" data-unlock-step>
-    <summary class="font-semibold cursor-pointer">Забыли или сбросили пароль?</summary>
+    <summary class="font-semibold cursor-pointer">Открыть дневник ключом восстановления</summary>
     <form class="mt-3 space-y-3" data-action="submit->diary#unlockWithRecovery">
       <label class="label" for="unlock_recovery">Ключ восстановления</label>
       <input id="unlock_recovery" type="text" class="field font-mono uppercase" autocomplete="off" spellcheck="false"
@@ -24,8 +24,8 @@
   </details>
 
   <details class="mt-3 panel p-4" data-unlock-step>
-    <summary class="font-semibold cursor-pointer text-muted">Потеряли и пароль, и ключ восстановления?</summary>
-    <p class="mt-2 text-[15px]">Тогда записи, к сожалению, не восстановить — такова цена полной приватности. Можно начать дневник заново: все старые записи будут удалены.</p>
+    <summary class="font-semibold cursor-pointer text-muted">Нужно начать дневник заново?</summary>
+    <p class="mt-2 text-[15px]">Если дневник не открывается и у вас есть пароль от аккаунта, можно создать новый ключ. Все старые записи будут удалены.</p>
     <%= form_with url: diary_key_path, method: :delete, class: "mt-3 space-y-3",
                   data: { turbo_confirm: "Удалить все записи дневника и создать новый ключ? Это нельзя отменить." } do |form| %>
       <%= form.label :current_password, "Текущий пароль от аккаунта", class: "label" %>

@@ -34,14 +34,6 @@ Rails.application.configure do
   config.active_record.encryption.deterministic_key = "test-deterministic-key-0123456789"
   config.active_record.encryption.key_derivation_salt = "test-key-derivation-salt-0123456789"
 
-  # Tell Action Mailer not to deliver emails to the real world.
-  # The :test delivery method accumulates sent emails in the
-  # ActionMailer::Base.deliveries array.
-  config.action_mailer.delivery_method = :test
-
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
-
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
 

@@ -53,8 +53,6 @@ load_config() {
   : "${WEB_CONCURRENCY:=2}"
   : "${RAILS_MAX_THREADS:=3}"
   : "${KEEP_RELEASES:=5}"
-  : "${SMTP_ADDRESS:=}" "${SMTP_PORT:=587}" "${SMTP_USERNAME:=}" "${SMTP_PASSWORD:=}"
-  : "${MAILER_FROM:=Опора <no-reply@${DOMAIN}>}"
   : "${BACKUP_DIR:=$APP_DIR/backups}"
   : "${BACKUP_HOUR:=3}"
   : "${BACKUP_KEEP_DAYS:=14}"
@@ -69,7 +67,7 @@ load_config() {
   if [[ "$USE_SSL" == true && ! "$LETSENCRYPT_EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]]; then
     die "Для USE_SSL=true укажите настоящий LETSENCRYPT_EMAIL"
   fi
-  for value in "$MAILER_FROM" "$SMTP_PASSWORD" "$SMTP_USERNAME" "$DOMAIN" "$EXTRA_DOMAINS"; do
+  for value in "$DOMAIN" "$EXTRA_DOMAINS"; do
     [[ "$value" != *'"'* && "$value" != *'$'* && "$value" != *'\'* ]] || die "Значения в deploy.conf не должны содержать символы \" \$ \\"
   done
   if [[ -n "$MASTER_KEY_FILE" && "$MASTER_KEY_FILE" != /* ]]; then
@@ -204,20 +202,10 @@ BIND_HOST=127.0.0.1
 WEB_CONCURRENCY=$WEB_CONCURRENCY
 RAILS_MAX_THREADS=$RAILS_MAX_THREADS
 SOLID_QUEUE_IN_PUMA=1
-APP_HOST=$DOMAIN
 APP_HOSTS=$hosts
 FORCE_SSL=$USE_SSL
 ASSUME_SSL=$USE_SSL
-MAILER_FROM="$MAILER_FROM"
 EOF
-  if [[ -n "$SMTP_ADDRESS" ]]; then
-    cat >> "$ENV_FILE" <<EOF
-SMTP_ADDRESS=$SMTP_ADDRESS
-SMTP_PORT=$SMTP_PORT
-SMTP_USERNAME="$SMTP_USERNAME"
-SMTP_PASSWORD="$SMTP_PASSWORD"
-EOF
-  fi
   chown "root:$APP_USER" "$ENV_FILE"
   chmod 640 "$ENV_FILE"
 }
@@ -626,7 +614,6 @@ cmd_check() {
   printf '  Каталог:     %s, пользователь %s, порт 127.0.0.1:%s\n' "$APP_DIR" "$APP_USER" "$PORT"
   printf '  Puma:        %s процесса × %s потока\n' "$WEB_CONCURRENCY" "$RAILS_MAX_THREADS"
   printf '  Бэкапы:      %s, ежедневно в %s:00, храним %s дней\n' "$BACKUP_DIR" "$BACKUP_HOUR" "$BACKUP_KEEP_DAYS"
-  printf '  Почта:       %s\n' "${SMTP_ADDRESS:-не настроена (сброс пароля по почте работать не будет)}"
   if [[ -n "$RAILS_MASTER_KEY" || ( -n "$MASTER_KEY_FILE" && -f "$MASTER_KEY_FILE" ) || -f "$MASTER_KEY_PATH" ]]; then
     printf '  master.key:  %sнайден%s\n' "$GREEN" "$RESET"
   else

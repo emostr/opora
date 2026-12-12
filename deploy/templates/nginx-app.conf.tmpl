@@ -22,8 +22,8 @@ location /assets/ {
   try_files $uri =404;
 }
 
-# Вход, регистрация и сброс пароля — с ограничением частоты (в дополнение к rate_limit в Rails)
-location ~ ^/(session|registration|passwords) {
+# Вход и регистрация — с ограничением частоты (в дополнение к rate_limit в Rails)
+location ~ ^/(session|registration) {
   limit_req zone=${APP_NAME}_auth burst=5 nodelay;
   try_files $uri @app;
 }
