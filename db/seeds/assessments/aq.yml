@@ -1,0 +1,122 @@
+slug: aq
+title: Опросник аутистических черт
+short_name: AQ-50
+position: 7
+estimated_minutes: 15
+primary_scale: total
+score_direction: descriptive
+form_url: https://docs.autismresearchcentre.com/tests/AQ_Adult_Russian_v2.pdf
+description: >-
+  Взрослая версия AQ из 50 утверждений (16+). Читайте утверждения в русском бланке
+  Cambridge Autism Research Centre и отмечайте ответы здесь для подсчёта общего балла и пяти субшкал.
+instructions: >-
+  Откройте русский бланк в отдельной вкладке и начните с утверждения №1 после примеров.
+  На каждой карточке выберите, насколько вы согласны с утверждением с тем же номером в бланке.
+  Для подсчёта баллов имя и дата рождения не нужны.
+source: >-
+  Autism Research Centre, University of Cambridge. Baron-Cohen S., Wheelwright S.,
+  Skinner R., Martin J. и Clubley E. (2001), DOI 10.1023/A:1005653411471.
+  Русскоязычный бланк: Алексей Шабалин. Ключ подсчёта: Cambridge ARC, апрель 2007.
+default_options:
+  - [0, "Полностью согласен"]
+  - [0, "Скорее согласен"]
+  - [1, "Скорее не согласен"]
+  - [1, "Полностью не согласен"]
+option_sets:
+  reverse:
+    - [1, "Полностью согласен"]
+    - [1, "Скорее согласен"]
+    - [0, "Скорее не согласен"]
+    - [0, "Полностью не согласен"]
+subscales:
+  - key: social
+    title: Социальные навыки
+    description: Привычки и предпочтения в ситуациях общения.
+  - key: switching
+    title: Переключение внимания
+    description: Смена занятий, планов и фокуса внимания.
+  - key: detail
+    title: Внимание к деталям
+    description: Замечание деталей, закономерностей и мелких изменений.
+  - key: communication
+    title: Коммуникация
+    description: Ведение разговора и понимание собеседника.
+  - key: imagination
+    title: Воображение
+    description: Мысленные образы, вымышленные ситуации и смена перспективы.
+bands: []
+questions:
+  - subscale: social # 1
+  - subscale: switching # 2
+    option_set: reverse
+  - subscale: imagination # 3
+  - subscale: switching # 4
+    option_set: reverse
+  - subscale: detail # 5
+    option_set: reverse
+  - subscale: detail # 6
+    option_set: reverse
+  - subscale: communication # 7
+    option_set: reverse
+  - subscale: imagination # 8
+  - subscale: detail # 9
+    option_set: reverse
+  - subscale: switching # 10
+  - subscale: social # 11
+  - subscale: detail # 12
+    option_set: reverse
+  - subscale: social # 13
+    option_set: reverse
+  - subscale: imagination # 14
+  - subscale: social # 15
+  - subscale: switching # 16
+    option_set: reverse
+  - subscale: communication # 17
+  - subscale: communication # 18
+    option_set: reverse
+  - subscale: detail # 19
+    option_set: reverse
+  - subscale: imagination # 20
+    option_set: reverse
+  - subscale: imagination # 21
+    option_set: reverse
+  - subscale: social # 22
+    option_set: reverse
+  - subscale: detail # 23
+    option_set: reverse
+  - subscale: imagination # 24
+  - subscale: switching # 25
+  - subscale: communication # 26
+    option_set: reverse
+  - subscale: communication # 27
+  - subscale: detail # 28
+  - subscale: detail # 29
+  - subscale: detail # 30
+  - subscale: communication # 31
+  - subscale: switching # 32
+  - subscale: communication # 33
+    option_set: reverse
+  - subscale: switching # 34
+  - subscale: communication # 35
+    option_set: reverse
+  - subscale: social # 36
+  - subscale: switching # 37
+  - subscale: communication # 38
+  - subscale: communication # 39
+    option_set: reverse
+  - subscale: imagination # 40
+  - subscale: imagination # 41
+    option_set: reverse
+  - subscale: imagination # 42
+    option_set: reverse
+  - subscale: switching # 43
+    option_set: reverse
+  - subscale: social # 44
+  - subscale: social # 45
+    option_set: reverse
+  - subscale: switching # 46
+    option_set: reverse
+  - subscale: social # 47
+  - subscale: social # 48
+  - subscale: detail # 49
+  - subscale: imagination # 50

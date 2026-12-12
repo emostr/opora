@@ -1,0 +1,8 @@
+<ol class="ml-6 list-decimal space-y-3">
+  <% steps.each do |step| %>
+    <li>
+      <p class="font-semibold"><%= step["title"] %></p>
+      <p class="mt-1 leading-relaxed"><%= step["text"] %></p>
+    </li>
+  <% end %>
+</ol>

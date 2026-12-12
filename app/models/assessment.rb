@@ -9,6 +9,7 @@ class Assessment < ApplicationRecord
   validates :slug, :title, :short_name, :description, :instructions, presence: true
   validates :slug, uniqueness: true
   validates :primary_scale, inclusion: { in: %w[total subscales] }
+  validates :score_direction, inclusion: { in: %w[lower_is_better higher_is_better descriptive] }
 
   def to_param = slug
 
@@ -29,4 +30,8 @@ class Assessment < ApplicationRecord
   end
 
   def scored_by_subscales? = primary_scale == "subscales"
+
+  def descriptive? = score_direction == "descriptive"
+
+  def higher_is_better? = score_direction == "higher_is_better"
 end

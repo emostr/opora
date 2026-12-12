@@ -88,6 +88,11 @@ class AssessmentScorerTest < ActiveSupport::TestCase
 
   test "every possible score is covered by exactly one band" do
     Assessment.published.includes(:score_bands, :subscales, questions: :options).each do |assessment|
+      if assessment.descriptive?
+        assert_empty assessment.score_bands
+        next
+      end
+
       scales = assessment.scored_by_subscales? ? assessment.subscales.to_a : [ nil ]
       scales.each do |subscale|
         questions = assessment.questions.select { |q| subscale.nil? || q.assessment_subscale_id == subscale.id }

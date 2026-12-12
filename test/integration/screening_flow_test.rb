@@ -41,6 +41,31 @@ class ScreeningFlowTest < ActionDispatch::IntegrationTest
     assert_equal 1, attempt.reload.current_position
   end
 
+  test "AQ links to the Russian form and scores all statements without a diagnostic label" do
+    assessment = Assessment.find_by!(slug: "aq")
+
+    get assessment_path(assessment)
+    assert_response :success
+    assert_select "main a[href=?][target=_blank]", assessment.form_url
+
+    post assessment_attempts_path(assessment)
+    attempt = assessment.attempts.last
+    follow_redirect!
+    assert_select "main a[href=?][target=_blank]", assessment.form_url
+    assert_select "#question_card h1", "Утверждение №1 в бланке"
+
+    assessment.questions.includes(:options).each do |question|
+      post attempt_answers_path(attempt), params: { option_id: question.options.first.id }, headers: TURBO
+    end
+
+    assert_redirected_to result_attempt_path(attempt)
+    follow_redirect!
+    assert_select "main h3", 5
+    assert_select "main p", text: "из 50 баллов"
+    assert_equal 24, attempt.reload.total_score
+    assert_nil attempt.score_band
+  end
+
   test "alarming last PHQ-9 answer leads to a result with the crisis notice" do
     post assessment_attempts_path("phq-9")
     attempt = AssessmentAttempt.last

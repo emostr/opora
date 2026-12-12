@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_19_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   create_table "assessment_attempts", force: :cascade do |t|
     t.integer "assessment_id", null: false
     t.integer "user_id"
@@ -82,6 +82,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_19_180000) do
     t.boolean "published", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "score_direction", default: "lower_is_better", null: false
+    t.string "form_url"
     t.index ["slug"], name: "index_assessments_on_slug", unique: true
   end
 

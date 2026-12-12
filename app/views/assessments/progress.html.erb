@@ -17,8 +17,8 @@
       <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
         <h2 class="text-lg font-semibold">Средний балл по месяцам</h2>
         <% if (trend = @monthly.trend) %>
-          <span class="chip <%= trend.positive? ? "bg-alert-soft" : "bg-sage-soft" %>">
-            <%= trend.zero? ? "Без изменений" : (trend.negative? ? "Лучше на #{trend.abs}" : "Выше на #{trend}") %> с первого раза
+          <span class="chip <%= assessment_change_class(@assessment, trend) %>">
+            <%= assessment_trend_label(@assessment, trend) %> с первого раза
           </span>
         <% end %>
       </div>
@@ -26,9 +26,11 @@
         <%= line_chart(labels: @monthly.labels, series: series, max: @monthly.series.map(&:max).compact.max,
                        aria_label: "График среднего балла по месяцам") %>
         <div class="mt-3"><%= chart_legend(series) %></div>
-        <p class="mt-3 text-xs text-muted">Меньше баллов — меньше выражены симптомы.</p>
+        <% unless @assessment.descriptive? %>
+          <p class="mt-3 text-xs text-muted"><%= @assessment.higher_is_better? ? "Больше баллов — выше оценка самочувствия." : "Меньше баллов — меньше выражены симптомы." %></p>
+        <% end %>
       <% else %>
-        <p class="text-muted">График появится после второго прохождения. Рекомендуем повторять тест раз в 2–4 недели.</p>
+        <p class="text-muted">График появится после второго прохождения.<% unless @assessment.descriptive? %> Рекомендуем повторять тест раз в 2–4 недели.<% end %></p>
       <% end %>
     </section>
 

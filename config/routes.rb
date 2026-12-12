@@ -1,6 +1,9 @@
 Rails.application.routes.draw do
   root "pages#home"
   get "about" => "pages#about"
+  resources :articles, only: %i[index show], param: :slug
+  get "library", to: redirect("/articles")
+  get "guides/:slug", to: redirect("/articles/%{slug}"), constraints: { slug: /[a-z0-9-]+/ }
 
   # Модуль В: экстренная помощь — без регистрации, в один клик
   get "sos" => "sos#show"

@@ -1,0 +1,47 @@
+<% page_title @article["title"] %>
+<article class="mx-auto max-w-3xl">
+  <%= link_to articles_path, class: "inline-flex items-center gap-2 text-sm text-muted hover:text-ink" do %>
+    <%= icon :back, class: "size-3" %> Все статьи
+  <% end %>
+  <header class="mt-5">
+    <div class="flex flex-wrap items-center gap-2 text-sm text-muted">
+      <%= link_to @article["category"], articles_path(category: @article["category"]), class: "underline" %>
+      <span aria-hidden="true">·</span>
+      <span><%= minutes_label(@article["reading_minutes"]) %></span>
+      <% if @article["approach"].present? %>
+        <span aria-hidden="true">·</span>
+        <span><%= @article["approach"] %></span>
+      <% end %>
+    </div>
+    <h1 class="mt-3 text-3xl font-semibold leading-tight sm:text-4xl"><%= @article["title"] %></h1>
+    <p class="mt-4 text-lg text-muted leading-relaxed"><%= @article["lead"] %></p>
+  </header>
+
+  <div class="mt-7 space-y-5 border-t border-edge pt-7">
+    <% @article.fetch("blocks").each do |block| %>
+      <%= render "block", block: block %>
+    <% end %>
+  </div>
+
+  <% if @article["sources"].present? %>
+    <section class="mt-9 border-t border-edge pt-5">
+      <h2 class="text-xl font-semibold">Источники</h2>
+      <ul class="mt-3 ml-5 list-disc space-y-2 text-sm leading-relaxed text-muted">
+        <% @article["sources"].each do |source| %>
+          <li><%= source %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if @related.any? %>
+    <section class="mt-9 border-t border-edge pt-5">
+      <h2 class="text-xl font-semibold">Читать дальше</h2>
+      <ul class="mt-3 space-y-2">
+        <% @related.each do |article| %>
+          <li><%= link_to article["title"], article_path(article["slug"]), class: "text-primary underline" %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</article>

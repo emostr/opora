@@ -35,9 +35,10 @@
           <span class="font-bold text-lg tracking-tight hidden min-[380px]:inline">Опора</span>
         <% end %>
 
-        <nav class="hidden md:flex items-center gap-1 ml-4" aria-label="Основная навигация">
+        <nav class="hidden md:flex items-center gap-1 lg:ml-4" aria-label="Основная навигация">
           <%= nav_link "Тесты", assessments_path, icon: :chart, active: controller_name.in?(%w[assessments attempts]) %>
           <%= nav_link "Игры", stories_path, icon: :game, active: controller_name.in?(%w[stories playthroughs]) %>
+          <%= nav_link "Статьи", articles_path, icon: :list, active: controller_name == "articles" %>
           <%= nav_link "Дневник", authenticated? ? journal_entries_path : new_registration_path, icon: :book, active: controller_name == "journal_entries" %>
         </nav>
 
@@ -76,15 +77,13 @@
     </div>
 
     <footer class="border-t border-edge bg-card pb-24 md:pb-0">
-      <div class="mx-auto max-w-5xl px-4 py-8 grid gap-6 md:grid-cols-3 text-sm">
+      <div class="mx-auto max-w-5xl px-4 py-8 grid gap-6 md:grid-cols-2 text-sm">
+        <p class="rounded-xl bg-red-700 px-5 py-4 text-base font-semibold leading-relaxed text-white md:col-span-2">
+          Опора — инструмент психической самопомощи. Она не заменяет психотерапевта. Если Вас что-то тревожит, обратитесь к врачу.
+        </p>
         <div>
           <p class="font-bold text-base mb-2">Опора</p>
           <p class="text-muted">Бесплатно. Без подписок, рекламы и скрытых платежей. Навсегда.</p>
-        </div>
-        <div>
-          <p class="text-muted">
-            Платформа — инструмент самопомощи и психопросвещения. Она не ставит диагнозы и не заменяет консультацию врача или психотерапевта.
-          </p>
         </div>
         <div class="space-y-1">
           <p>Если есть угроза жизни — звоните <a href="tel:112" class="font-semibold underline">112</a>.</p>
@@ -95,10 +94,11 @@
     </footer>
 
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-edge pb-[env(safe-area-inset-bottom)]" aria-label="Нижняя навигация">
-      <div class="grid grid-cols-4">
+      <div class="grid grid-cols-5">
         <%= tab_link "Главная", root_path, icon: :home %>
         <%= tab_link "Тесты", assessments_path, icon: :chart %>
         <%= tab_link "Игры", stories_path, icon: :game %>
+        <%= tab_link "Статьи", articles_path, icon: :list, active: controller_name == "articles" %>
         <%= tab_link (authenticated? ? "Кабинет" : "Войти"), (authenticated? ? cabinet_path : new_session_path), icon: :user %>
       </div>
     </nav>

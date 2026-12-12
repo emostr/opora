@@ -6,5 +6,11 @@
     <% end %>
     <span class="text-xs text-muted">Ответы сохраняются автоматически</span>
   </div>
+  <% if @attempt.assessment.form_url.present? %>
+    <p class="mb-4 text-sm">
+      <%= link_to "Русский бланк (PDF, новая вкладка)", @attempt.assessment.form_url, target: "_blank",
+                  rel: "noopener noreferrer", class: "font-semibold text-primary underline" %>
+    </p>
+  <% end %>
   <%= render "attempts/card", attempt: @attempt, question: @question, alarm: params[:alarm].present? %>
 </div>

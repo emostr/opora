@@ -10,6 +10,10 @@
     <div class="mt-5 p-4 panel bg-primary-soft">
       <p class="font-semibold mb-1">Как отвечать</p>
       <p class="text-[15px] leading-relaxed"><%= @assessment.instructions %></p>
+      <% if @assessment.form_url.present? %>
+        <%= link_to "Открыть русский бланк (PDF, новая вкладка)", @assessment.form_url, target: "_blank",
+                    rel: "noopener noreferrer", class: "mt-2 inline-block text-sm font-semibold text-primary underline" %>
+      <% end %>
     </div>
 
     <ul class="mt-5 grid grid-cols-2 gap-3 text-sm">

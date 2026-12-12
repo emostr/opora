@@ -29,7 +29,9 @@ ActiveRecord::Base.transaction do
     assessment = Assessment.find_or_initialize_by(slug: data["slug"])
     assessment.update!(data.slice("title", "short_name", "description", "instructions", "source",
                                   "primary_scale", "estimated_minutes", "position")
-                           .merge(score_offset: data.fetch("score_offset", 0), published: true))
+                           .merge(score_offset: data.fetch("score_offset", 0),
+                                  score_direction: data.fetch("score_direction", "lower_is_better"),
+                                  form_url: data["form_url"], published: true))
 
     subscales = data.fetch("subscales", []).each_with_index.to_h do |attrs, index|
       subscale = assessment.subscales.find_or_initialize_by(key: attrs["key"])
@@ -37,12 +39,16 @@ ActiveRecord::Base.transaction do
       [ attrs["key"], subscale ]
     end
 
+    option_sets = data.fetch("option_sets", {})
     data["questions"].each.with_index(1) do |attrs, position|
       question = assessment.questions.find_or_initialize_by(position: position)
-      question.update!(prompt: attrs["prompt"], hint: attrs["hint"], alert_threshold: attrs["alert_threshold"],
+      prompt = assessment.form_url.present? ? attrs.fetch("prompt", "Утверждение №#{position} в бланке") : attrs.fetch("prompt")
+      question.update!(prompt: prompt,
+                       hint: attrs["hint"], alert_threshold: attrs["alert_threshold"],
                        subscale: subscales[attrs["subscale"]])
 
-      options = attrs["options"] || data.fetch("default_options")
+      options = attrs["options"] ||
+        (attrs["option_set"] ? option_sets.fetch(attrs["option_set"]) : data.fetch("default_options"))
       options.each.with_index(1) do |option, option_position|
         # Строка — значение равно индексу (BDI: 0..3); массив — [значение, текст]
         value, label = option.is_a?(Array) ? option : [ option_position - 1, option ]

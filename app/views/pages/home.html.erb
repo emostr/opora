@@ -14,9 +14,10 @@
 
   <div class="card p-2">
     <% [
-         [ :chart, "Умный скрининг", "PHQ-9, GAD-7, OCI-R и шкала стресса — с разбивкой по субшкалам", assessments_path, "tone-primary bg-primary-soft" ],
+         [ :chart, "Умный скрининг", "Опросники о настроении, тревоге, стрессе и аутистических чертах", assessments_path, "tone-primary bg-primary-soft" ],
          [ :wind, "Мне плохо сейчас", "Квадратное дыхание, заземление и телефоны помощи", sos_path, "tone-alert bg-alert-soft" ],
          [ :game, "Игры-новеллы", "Паника, СДВГ, тревога изнутри — и роль терапевта", stories_path, "tone-lamp bg-lamp-soft" ],
+         [ :list, "Статьи", "Тревога, сон, настроение, СДВГ и другие темы", articles_path, "tone-dusk bg-dusk-soft" ],
          [ :book, "Дневник КПТ", "Зашифрованный дневник мыслей и график настроения", authenticated? ? journal_entries_path : new_registration_path, "tone-sage bg-sage-soft" ]
        ].each do |name, title, text, path, tone| %>
       <%= link_to path, class: "flex items-center gap-4 p-3 rounded-xl hover:bg-paper no-underline transition-colors" do %>
