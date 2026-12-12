@@ -156,6 +156,12 @@ sudo ./deploy.sh install
 - **Бэкапы:** горячий `.backup` SQLite с проверкой целостности — ежедневно и перед каждой выкладкой. Копируйте `/srv/opora/backups` на другой диск; `master.key` храните **отдельно** от бэкапов.
 - **Домашний сервер:** домен должен указывать на внешний IP роутера, порты 80 и 443 — проброшены на компьютер. Без HTTPS (`USE_SSL=false`) сайт работает, но браузеры не дадут шифровать дневник.
 
+### Если сборка Ruby прерывается на Debian 13
+
+В Debian 13 `/tmp` по умолчанию находится в tmpfs с ограниченным объёмом. При сборке Ruby ошибка `ar: unable to copy file 'libruby-static.a'` может возникнуть, если на файловой системе сборки закончилось место. Скрипт использует `APP_DIR/shared/tmp/ruby-build` и пишет журнал в `APP_DIR/shared/log/ruby-build.log`. [Примечания к выпуску Debian 13](https://www.debian.org/releases/trixie/release-notes/issues.html#the-temporary-files-directory-tmp-is-now-stored-in-a-tmpfs)
+
+Если на разделе `APP_DIR` мало места, укажите в `deploy.conf` параметр `RUBY_BUILD_TMPDIR` с абсолютным путём на другом диске, доступным для записи пользователю приложения. Повторите исходную команду `install` или `deploy`. При ошибке скрипт покажет свободное место и inode для каталогов сборки и установки. [Настройки ruby-build](https://github.com/rbenv/ruby-build#custom-build-configuration)
+
 ## Шифрование дневника в браузере
 
 ```

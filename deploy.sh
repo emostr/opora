@@ -79,6 +79,8 @@ load_config() {
   CURRENT_LINK="$APP_DIR/current"
   ENV_FILE="$SHARED_DIR/$APP_NAME.env"
   MASTER_KEY_PATH="$SHARED_DIR/config/master.key"
+  : "${RUBY_BUILD_TMPDIR:=$SHARED_DIR/tmp/ruby-build}"
+  [[ "$RUBY_BUILD_TMPDIR" == /* ]] || die "RUBY_BUILD_TMPDIR должен быть абсолютным путём"
   APP_HOME="/home/$APP_USER"
   RBENV_ROOT="$APP_HOME/.rbenv"
   SERVER_NAMES="$DOMAIN${EXTRA_DOMAINS:+ $EXTRA_DOMAINS}"
@@ -225,14 +227,27 @@ install_ruby_toolchain() {
 
 ensure_ruby() { # ensure_ruby <версия>
   local version="$1"
-  if as_app "rbenv versions --bare | grep -qx '$version'"; then
+  local log="$SHARED_DIR/log/ruby-build.log"
+  local version_arg tmpdir_arg log_arg
+  printf -v version_arg '%q' "$version"
+  printf -v tmpdir_arg '%q' "$RUBY_BUILD_TMPDIR"
+  printf -v log_arg '%q' "$log"
+
+  if as_app "rbenv versions --bare | grep -Fxq -- $version_arg"; then
     return
   fi
   step "Компиляция Ruby $version"
   info "Это займёт 5–15 минут — один раз на каждую новую версию Ruby."
-  local log="/tmp/$APP_NAME-ruby-build.log"
-  if ! as_app "MAKE_OPTS='-j$(nproc)' RUBY_CONFIGURE_OPTS='--disable-install-doc' rbenv install '$version'" > "$log" 2>&1; then
-    tail -n 40 "$log" >&2
+  info "Каталог сборки: $RUBY_BUILD_TMPDIR"
+  as_app "umask 077; mkdir -p -- $tmpdir_arg && test -w $tmpdir_arg" \
+    || die "Пользователь $APP_USER не может писать в каталог сборки $RUBY_BUILD_TMPDIR"
+  if ! as_app "umask 077
+               TMPDIR=$tmpdir_arg MAKE_OPTS='-j$(nproc)' RUBY_CONFIGURE_OPTS='--disable-install-doc' \
+                 rbenv install $version_arg > $log_arg 2>&1"; then
+    as_app "tail -n 40 -- $log_arg" >&2 || true
+    warn "Свободное место и inode в каталогах сборки и установки:"
+    df -h -- "$RUBY_BUILD_TMPDIR" "$RBENV_ROOT" >&2 || true
+    df -i -- "$RUBY_BUILD_TMPDIR" "$RBENV_ROOT" >&2 || true
     die "Не удалось собрать Ruby $version. Полный журнал: $log"
   fi
   ok "Ruby $version установлен"
@@ -613,6 +628,7 @@ cmd_check() {
   printf '  Сайт:        %s://%s %s\n' "$( [[ "$USE_SSL" == true ]] && echo https || echo http )" "$DOMAIN" "${EXTRA_DOMAINS:+(+ $EXTRA_DOMAINS)}"
   printf '  Каталог:     %s, пользователь %s, порт 127.0.0.1:%s\n' "$APP_DIR" "$APP_USER" "$PORT"
   printf '  Puma:        %s процесса × %s потока\n' "$WEB_CONCURRENCY" "$RAILS_MAX_THREADS"
+  printf '  Сборка Ruby: %s\n' "$RUBY_BUILD_TMPDIR"
   printf '  Бэкапы:      %s, ежедневно в %s:00, храним %s дней\n' "$BACKUP_DIR" "$BACKUP_HOUR" "$BACKUP_KEEP_DAYS"
   if [[ -n "$RAILS_MASTER_KEY" || ( -n "$MASTER_KEY_FILE" && -f "$MASTER_KEY_FILE" ) || -f "$MASTER_KEY_PATH" ]]; then
     printf '  master.key:  %sнайден%s\n' "$GREEN" "$RESET"
